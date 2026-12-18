@@ -3,5 +3,12 @@
   "appName": "Sadhana",
   "webDir": "www",
   "backgroundColor": "#04060C",
-  "plugins": { "SystemBars": { "insetsHandling": "native" } }
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native"
+    },
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
 }

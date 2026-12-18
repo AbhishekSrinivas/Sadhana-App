@@ -3945,17 +3945,13 @@ var PPARSE = (function () {
     function st(m) { stp.textContent = m; }
     /* native HTTP first: GitHub release downloads redirect without CORS headers, so a web fetch is blocked */
     async function httpGet(u) {
-      var url = u + (u.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now(), e1 = "";
-      try {
-        var C = window.Capacitor, H = C && C.Plugins && C.Plugins.CapacitorHttp;
-        if (H && H.get) {
-          var r = await H.get({ url: url, responseType: "text", connectTimeout: 15000, readTimeout: 60000, headers: { "Cache-Control": "no-cache" } });
-          if (r.status >= 400) throw new Error("http " + r.status);
-          return typeof r.data === "string" ? r.data : JSON.stringify(r.data);
-        }
-      } catch (e) { e1 = String(e && e.message || e); if (/^http/.test(e1)) throw e; }
+      var url = u + (u.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now(), why = [], C = window.Capacitor;
+      var hdr = { "Cache-Control": "no-cache" };
+      function ok(r) { if (r.status >= 400) { var x = new Error("http " + r.status); x.http = 1; throw x; } return typeof r.data === "string" ? r.data : JSON.stringify(r.data); }
+      try { var H = C && C.Plugins && C.Plugins.CapacitorHttp; if (H && H.get) return ok(await H.get({ url: url, responseType: "text", connectTimeout: 15000, readTimeout: 60000, headers: hdr })); why.push("no plugin"); } catch (e) { if (e && e.http) throw e; why.push("plugin " + String(e && e.message || e)); }
+      try { if (C && C.nativePromise) return ok(await C.nativePromise("CapacitorHttp", "request", { url: url, method: "GET", responseType: "text", connectTimeout: 15000, readTimeout: 60000, headers: hdr })); why.push("no bridge"); } catch (e) { if (e && e.http) throw e; why.push("bridge " + String(e && e.message || e)); }
       try { var f = await fetch(url, { cache: "no-store" }); if (!f.ok) throw new Error("http " + f.status); return await f.text(); }
-      catch (e) { throw new Error("net " + e1 + " | " + String(e && e.message || e)); }
+      catch (e) { throw new Error(why.join(" | ") + " | web " + String(e && e.message || e)); }
     }
     function db() { return new Promise(function (ok, no) { var q = indexedDB.open("sadhana-ota", 1); q.onupgradeneeded = function () { q.result.createObjectStore("f"); }; q.onsuccess = function () { ok(q.result); }; q.onerror = function () { no(q.error); }; }); }
     function put(v) { return db().then(function (d) { return new Promise(function (ok, no) { var t = d.transaction("f", "readwrite"); t.objectStore("f").put(v, "app"); t.oncomplete = ok; t.onerror = function () { no(t.error); }; }); }); }
@@ -3976,7 +3972,7 @@ var PPARSE = (function () {
         await put({ build: v.build, html: html });
         try { localStorage.setItem("sadhana-ota-pending", String(v.build)); } catch (e) {}
         st("Update ready. Restart to apply."); bar();
-      } catch (e) { st(manual ? "Could not check for updates (" + String(e && e.message || e).slice(0, 80) + "). Check your internet connection." : "Version " + B); }
+      } catch (e) { st(manual ? "Could not check for updates (" + String(e && e.message || e).slice(0, 160) + "). Check your internet connection." : "Version " + B); }
     }
     btn.addEventListener("click", function () { check(true); });
     try { localStorage.setItem("sadhana-ota-ok", String(B)); } catch (e) {}
