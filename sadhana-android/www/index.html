@@ -3509,7 +3509,7 @@ var PPARSE = (function () {
     var fvn = LIB.groups.favorites.length; rows += frow("c5", "Saved", "favorites", "Favorites", fvn + (fvn === 1 ? " mantra" : " mantras"), "GD:favorites");
     if (rows) { var fn = (rows.match(/class="frow c[1345]/g) || []).length, fc = fn === 4 ? 2 : Math.min(3, Math.max(fn, 1)); h += '<div class="sech">\u2728 For you</div><div class="frows" data-n="' + fc + '" style="--n:' + fc + '">' + rows + "</div>"; }
     h += '</div><div class="gr"><div class="sech">\uD83D\uDD49\uFE0F Deities and gurus</div><div class="dgrid">';
-    LIB.deities.slice().sort(function (a, b) { return a.key === "favorites" ? -1 : b.key === "favorites" ? 1 : a.name.localeCompare(b.name); }).forEach(function (d) {
+    LIB.deities.slice().filter(function (d) { return d.key !== "favorites"; }).sort(function (a, b) { return a.name.localeCompare(b.name); }).forEach(function (d) {
       var n = d.key === "guru" ? LIB.groups.guru.common.length + LIB.groups.guru.smarta.length + LIB.groups.guru.vaishnava.length : LIB.groups[d.key].length, t = lt(d.key);
       h += '<button class="dc glass" type="button" data-go="GD:' + d.key + '" style="--cl:' + t[1] + ";--cd:" + t[2] + '">' + badge(d.key) + '<b>' + de(d.key) + esc(d.name) + '</b><small>' + esc(d.sub) + '</small><em>' + n + ' mantras</em></button>';
     });
