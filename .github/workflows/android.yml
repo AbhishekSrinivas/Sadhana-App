@@ -33,7 +33,7 @@ jobs:
       - name: Install Capacitor
         run: |
           npm install
-          npm install @capacitor/haptics
+          npm install @capacitor/haptics@^8
 
       - name: Split into app and launcher for self-updates
         env:
