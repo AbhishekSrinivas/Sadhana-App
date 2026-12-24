@@ -812,6 +812,15 @@ button.card:active, .card[role="button"]:active, a.card:active, .card[tabindex]:
   #deityBody #segD, #pFx #segX { grid-template-columns: repeat(3, 1fr) !important; }
 }
 .tabs.seg.hseg { grid-template-columns: repeat(2, 1fr) !important; }
+.cbtn { flex: 1; min-width: 0; min-height: 52px; text-align: left; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--fg); border-radius: 14px; padding: 8px 14px; font: 600 15px var(--font-body); display: flex; flex-direction: column; justify-content: center; gap: 2px; cursor: pointer; width: 100%; }
+.cbtn b { font-weight: 600; font-size: 15px; }
+.cbtn small { font-weight: 400; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tzl { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.tzl .dsec { margin: 12px 4px 0; }
+.tzr { display: flex; flex-direction: column; gap: 2px; text-align: left; width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid transparent; background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--fg); font: inherit; cursor: pointer; }
+.tzr b { font-size: 15px; font-weight: 600; }
+.tzr small { font-size: 13px; line-height: 1.35; color: var(--muted); }
+.tzr[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
 @media (orientation: landscape) and (min-width: 900px) { .gnav, .gnav.hasSlider { position: fixed; left: 0; top: 0; bottom: 0; height: fit-content; margin: auto 0 auto 8px; } }
 </style>
 
@@ -884,7 +893,7 @@ button.card:active, .card[role="button"]:active, a.card:active, .card[tabindex]:
   </section>
 
   <section class="panel" id="pDay" hidden>
-    <div class="cityrow"><label for="citySel" class="sr">City</label><select id="citySel" aria-label="Choose your city"></select></div>
+    <div class="cityrow"><button id="cityBtn" class="cbtn" type="button" aria-haspopup="dialog" aria-label="Choose your time zone"></button><select id="citySel" aria-hidden="true" tabindex="-1" hidden></select></div>
     <div id="dayBody" class="daybody"></div>
   </section>
 
@@ -958,7 +967,7 @@ button.card:active, .card[role="button"]:active, a.card:active, .card[tabindex]:
   <div id="dlist" class="dlist"></div>
   <p class="dnote" id="dNote">Colors follow the 2026 list reported by the Free Press Journal. They can change from year to year with the weekday Navratri begins.</p>
   <div class="dset"><label for="dLang">🔤 Script for mantras</label><select id="dLang" aria-label="Script for mantras"><option value="sa">Sanskrit · संस्कृतम्</option><option value="kn">Kannada · ಕನ್ನಡ</option><option value="ta">Tamil · தமிழ்</option><option value="te">Telugu · తెలుగు</option><option value="hi">Hindi · हिन्दी</option><option value="en">English letters</option></select>
-  <label for="dCity">📍 City for timings and dates</label><select id="dCity" aria-label="City for timings and dates"></select></div>
+  <label>📍 Time zone for timings and dates</label><button id="dCityBtn" class="cbtn" type="button" aria-haspopup="dialog"></button></div>
   <div class="dsec">✨ Simple mode</div>
   <div class="dset sm">
     <button class="ghost dbtn" id="simpleBtn" type="button" aria-pressed="false">✨ Simple mode: Off</button>
@@ -2897,6 +2906,7 @@ var PPARSE = (function () {
     else { var oo = sel.querySelector('option[value="saved"]'); if (oo) oo.remove(); }
     sel.value = place ? String(ci) : "";
     if (!place) { sel.selectedIndex = -1; }
+    updCityLabels();
     var tz = place ? place.tz : (Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC");
     var z = zoned(tz), h = "", nav = -1;
     for (var k = 0; k < STARTS.length; k++) { var df = Math.round((Date.UTC(z.y, z.m - 1, z.d) - Date.UTC(STARTS[k].y, STARTS[k].m - 1, STARTS[k].d)) / 864e5); if (df >= 0 && df <= 8) nav = df; }
@@ -3796,17 +3806,78 @@ var PPARSE = (function () {
       return '<button class="fsi glass" type="button" data-go="' + s.v + '">' + badge(s.deity) + '<span class="nt"><b>' + esc(sEmo(s) + s.name) + '</b><em>' + esc(whenTxt(f)) + '</em></span><i>&rsaquo;</i></button>';
     }).join("") + '<button class="fsi glass" type="button" data-go="Fe"><span class="bdg" aria-hidden="true">&#128197;</span><span class="nt"><b>All festivals calendar</b><em>Every major festival, with timings</em></span><i>&rsaquo;</i></button>';
   }
-  function openCitySheet() {
-    csReq = true; csTarget = (cur === "PA") ? "PA" : "Fe"; try { renderDay(); } catch (e) {}
-    $("fsheet").innerHTML = '<div class="fsh"><h2>📍 Choose your city</h2></div><p class="mut fine">Festival dates and timings depend on where you are. Pick the nearest city to continue.</p><select id="csSel" class="sq" aria-label="Choose your city"><option value="" selected disabled>Choose your city</option>' + $("citySel").innerHTML + '</select><div class="cact"><button class="ghost" id="csBack" type="button">Back to Home</button><button class="primary" id="csOk" type="button" disabled>Confirm</button></div>';
-    $("fsheet").classList.add("open"); $("fscrim").classList.add("open"); $("fsheet").setAttribute("aria-hidden", "false");
-    $("csSel").addEventListener("change", function () { $("csOk").disabled = $("csSel").value === ""; });
-    $("csOk").addEventListener("click", function () {
-      var v = $("csSel").value; if (v === "") return;
-      csReq = false; $("citySel").value = v; $("citySel").dispatchEvent(new Event("change")); closeSheet(); fcache = {}; PA.y = 0; showTab(csTarget); toast("📍 " + (place ? place.name : "City") + " selected");
-    });
-    $("csBack").addEventListener("click", function () { csReq = false; closeSheet(); showTab("G"); });
+  /* ---------- Time zone picker ---------- */
+  var TZG = [
+    ["India", "India", "IST, UTC+5:30", "Bengaluru, Chennai, Hyderabad, Delhi, Mumbai, Kolkata", "Mysuru / Bengaluru"],
+    ["North America", "Eastern Time", "ET, UTC-5/-4", "New York, Boston, Atlanta, Miami, Toronto", "New York, United States (ET)"],
+    ["North America", "Central Time", "CT, UTC-6/-5", "Austin, Dallas, Houston, Chicago", "Austin, United States"],
+    ["North America", "Mountain Time", "MT, UTC-7/-6", "Denver, Salt Lake City, Calgary", "Denver, United States"],
+    ["North America", "Pacific Time", "PT, UTC-8/-7", "Los Angeles, San Francisco, Seattle, Vancouver", "Los Angeles, United States (PT)"],
+    ["North America", "Alaska", "AKT, UTC-9/-8", "Anchorage, Fairbanks", "Anchorage, United States"],
+    ["North America", "Hawaii", "HST, UTC-10", "Honolulu", "Honolulu, United States"],
+    ["North America", "Atlantic Canada", "AT, UTC-4/-3", "Halifax", "Halifax, Canada"],
+    ["North America", "Newfoundland", "NT, UTC-3:30/-2:30", "St. John's", "St. John's, Canada"],
+    ["North America", "Central Mexico", "CST, UTC-6", "Mexico City", "Mexico City, Mexico"],
+    ["Rest of the world", "Samoa", "SST, UTC-11", "Pago Pago", "Pago Pago, American Samoa"],
+    ["Rest of the world", "Chile", "CLT, UTC-4/-3", "Santiago", "Santiago, Chile"],
+    ["Rest of the world", "Brazil", "BRT, UTC-3", "Sao Paulo, Rio de Janeiro", "Sao Paulo, Brazil"],
+    ["Rest of the world", "Azores", "AZOT, UTC-1/0", "Ponta Delgada", "Ponta Delgada, Azores"],
+    ["Rest of the world", "Iceland", "GMT, UTC+0", "Reykjavik", "Reykjavik, Iceland"],
+    ["Rest of the world", "United Kingdom and Ireland", "GMT/BST, UTC+0/+1", "London, Dublin, Edinburgh", "London, United Kingdom"],
+    ["Rest of the world", "Central Europe", "CET, UTC+1/+2", "Paris, Berlin, Rome, Madrid, Amsterdam", "Paris, France"],
+    ["Rest of the world", "Egypt", "EET, UTC+2/+3", "Cairo", "Cairo, Egypt"],
+    ["Rest of the world", "Arabia", "AST, UTC+3", "Riyadh, Doha, Kuwait City", "Riyadh, Saudi Arabia"],
+    ["Rest of the world", "Iran", "IRST, UTC+3:30", "Tehran", "Tehran, Iran"],
+    ["Rest of the world", "Gulf", "GST, UTC+4", "Dubai, Abu Dhabi, Muscat", "Dubai, United Arab Emirates"],
+    ["Rest of the world", "Afghanistan", "AFT, UTC+4:30", "Kabul", "Kabul, Afghanistan"],
+    ["Rest of the world", "Pakistan", "PKT, UTC+5", "Karachi, Lahore, Islamabad", "Karachi, Pakistan"],
+    ["Rest of the world", "Nepal", "NPT, UTC+5:45", "Kathmandu", "Kathmandu, Nepal"],
+    ["Rest of the world", "Bangladesh", "BST, UTC+6", "Dhaka", "Dhaka, Bangladesh"],
+    ["Rest of the world", "Myanmar", "MMT, UTC+6:30", "Yangon", "Yangon, Myanmar"],
+    ["Rest of the world", "Indochina", "ICT, UTC+7", "Bangkok, Hanoi, Jakarta", "Bangkok, Thailand"],
+    ["Rest of the world", "Singapore and Malaysia", "SGT, UTC+8", "Singapore, Kuala Lumpur, Hong Kong, Perth", "Singapore"],
+    ["Rest of the world", "Japan and Korea", "JST, UTC+9", "Tokyo, Seoul, Osaka", "Tokyo, Japan"],
+    ["Rest of the world", "South Australia", "ACST, UTC+9:30/+10:30", "Adelaide", "Adelaide, Australia"],
+    ["Rest of the world", "Eastern Australia", "AEST, UTC+10/+11", "Sydney, Melbourne, Canberra", "Sydney, Australia"],
+    ["Rest of the world", "New Caledonia", "NCT, UTC+11", "Noumea", "Noumea, New Caledonia"],
+    ["Rest of the world", "New Zealand", "NZST, UTC+12/+13", "Auckland, Wellington", "Auckland, New Zealand"]
+  ];
+  function tzCity(g) { for (var i = 0; i < CITIES.length; i++) if (CITIES[i][0] === g[4]) return i; return -1; }
+  function tzIndexFor(pl) {
+    if (!pl || pl.gps) return -1;
+    var i, k, w = pl.name.split(/[ ,\/]+/)[0];
+    for (i = 0; i < TZG.length; i++) if (TZG[i][4] === pl.name) return i;
+    for (i = 0; i < TZG.length; i++) { k = tzCity(TZG[i]); if (k >= 0 && CITIES[k][3] === pl.tz && TZG[i][3].indexOf(w) >= 0) return i; }
+    for (i = 0; i < TZG.length; i++) { k = tzCity(TZG[i]); if (k >= 0 && CITIES[k][3] === pl.tz) return i; }
+    return -1;
   }
+  function updCityLabels() {
+    var gi = tzIndexFor(place), g = gi >= 0 ? TZG[gi] : null, h;
+    if (g) h = "<b>" + esc(g[1] + " (" + g[2] + ")") + "</b><small>" + esc(g[3]) + "</small>";
+    else if (place) h = "<b>" + esc(place.gps ? "Your location" : place.name) + "</b><small>Tap to choose a time zone</small>";
+    else h = "<b>Choose your time zone</b><small>Needed for timings and festival dates</small>";
+    ["cityBtn", "dCityBtn"].forEach(function (id) { var el = $(id); if (el) el.innerHTML = h; });
+  }
+  function openTzPicker(required) {
+    var sel = tzIndexFor(place), h = '<div class="fsh"><h2>📍 Choose your time zone</h2>' + (required ? "" : '<button class="close" id="fsClose" type="button" aria-label="Close">×</button>') + '</div><p class="mut fine">Timings and festival dates follow the sunrise in your zone. The first city listed is the reference.</p><div class="tzl">', last = "";
+    TZG.forEach(function (g, i) {
+      if (g[0] !== last) { last = g[0]; h += '<div class="dsec">' + esc(last) + "</div>"; }
+      h += '<button class="tzr" type="button" data-tz="' + i + '" aria-pressed="' + (i === sel) + '"><b>' + esc(g[1] + " (" + g[2] + ")") + "</b><small>" + esc(g[3]) + "</small></button>";
+    });
+    h += "</div>" + (required ? '<div class="cact"><button class="ghost" id="csBack" type="button">Back</button></div>' : "");
+    $("fsheet").innerHTML = h; $("fsheet").scrollTop = 0;
+    $("fsheet").classList.add("open"); $("fscrim").classList.add("open"); $("fsheet").setAttribute("aria-hidden", "false");
+    Array.prototype.forEach.call($("fsheet").querySelectorAll("[data-tz]"), function (b) {
+      b.addEventListener("click", function () {
+        var k = tzCity(TZG[+b.getAttribute("data-tz")]); if (k < 0) return;
+        var was = csReq; csReq = false; $("citySel").value = String(k); $("citySel").dispatchEvent(new Event("change")); closeSheet(); allC = {}; fcache = {}; PA.y = 0;
+        if (was) showTab(csTarget); else if (cur !== "D") showTab(curFull());
+        toast("📍 " + (place ? place.name : "Time zone") + " selected");
+      });
+    });
+    var bk = $("csBack"); if (bk) bk.addEventListener("click", function () { csReq = false; closeSheet(); showTab("G"); });
+  }
+  function openCitySheet() { csReq = true; csTarget = (cur === "PA") ? "PA" : "Fe"; try { renderDay(); } catch (e) {} openTzPicker(true); }
   function openSheet() { $("fsheet").innerHTML = sheetHtml(); $("fsheet").classList.add("open"); $("fscrim").classList.add("open"); $("fsheet").setAttribute("aria-hidden", "false"); $("gFab").setAttribute("aria-expanded", "true"); }
   var csReq = false, csTarget = "Fe";
   function closeSheet() { if (csReq) return; $("fsheet").classList.remove("open"); $("fscrim").classList.remove("open"); $("fsheet").setAttribute("aria-hidden", "true"); $("gFab").setAttribute("aria-expanded", "false"); }
@@ -3879,11 +3950,12 @@ var PPARSE = (function () {
   }
   function syncMenuSettings() {
     $("dLang").value = state.lang;
-    var d = $("dCity"); try { renderDay(); } catch (e) {} d.innerHTML = (place ? "" : '<option value="">Choose your city</option>') + $("citySel").innerHTML; d.value = place ? $("citySel").value : "";
+    try { renderDay(); } catch (e) {}
   }
   function openDrawer() { $("dTitle").textContent = renderMenu(); syncMenuSettings(); $("drawer").classList.add("open"); $("scrim").classList.add("open"); $("drawer").setAttribute("aria-hidden", "false"); $("menuBtn").setAttribute("aria-expanded", "true"); var f = $("dlist").querySelector("button"); if (f) f.focus(); }
   $("dLang").addEventListener("change", function (e) { state.lang = e.target.value; save(); $("lang").value = state.lang; if (cur === "M") renderMant(); else if (cur === "X") renderX(); else if (cur === "F") { renderCard(); renderDock(); } else if (cur === "C") renderDock(); });
-  $("dCity").addEventListener("change", function (e) { if (e.target.value === "") return; $("citySel").value = e.target.value; $("citySel").dispatchEvent(new Event("change")); allC = {}; if (cur !== "D") showTab(curFull()); toast("City updated"); });
+  $("dCityBtn").addEventListener("click", function () { closeDrawer(); openTzPicker(false); });
+  $("cityBtn").addEventListener("click", function () { openTzPicker(false); });
   function closeDrawer() { $("drawer").classList.remove("open"); $("scrim").classList.remove("open"); $("drawer").setAttribute("aria-hidden", "true"); $("menuBtn").setAttribute("aria-expanded", "false"); $("menuBtn").focus(); }
   $("menuBtn").addEventListener("click", openDrawer);
   $("closeBtn").addEventListener("click", closeDrawer);
@@ -3941,7 +4013,7 @@ var PPARSE = (function () {
     ],
     nav: [
       { t: "Navratri", h: "Day, Flashcards and Chant", p: "These three tabs cover the nine nights.", sel: "#segN" },
-      { t: "Navratri", h: "Today and your city", p: "See today's Devi, colour and timings. Choose your city here.", sel: "#citySel", act: function () { showTab("D"); }, wait: 200 },
+      { t: "Navratri", h: "Today and your city", p: "See today's Devi, colour and timings. Choose your city here.", sel: "#cityBtn", act: function () { showTab("D"); }, wait: 200 },
       { t: "Navratri", h: "Flashcards", p: "Tap the card once to reveal, again for the next card.", sel: "#card", act: function () { showTab("F"); }, wait: 200 },
       { t: "Navratri", h: "Chant", p: "Tap the big circle for every chant. It counts to 108.", sel: "#orb", act: function () { showTab("C"); }, wait: 200 },
       { t: "Navratri", h: "Pick a day", p: "The menu lists the nine days. Each has its own Devi and colour.", sel: "#dlist button", act: openDrawer, wait: 420 },
