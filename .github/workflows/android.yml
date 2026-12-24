@@ -88,11 +88,39 @@ jobs:
         if: steps.decide.outputs.build == 'true'
         run: npx cap sync android
 
+      - name: Sign with the permanent key
+        if: steps.decide.outputs.build == 'true'
+        env:
+          KEY_B64: ${{ secrets.SADHANA_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEY_B64" ]; then
+            echo "::warning::SADHANA_KEYSTORE_B64 is not set. This APK uses a temporary key and will not install over an older one."
+            exit 0
+          fi
+          printf '%s' "$KEY_B64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/sadhana.keystore"
+          cat >> android/app/build.gradle <<GRADLE
+          android {
+              signingConfigs {
+                  debug {
+                      storeFile file("$RUNNER_TEMP/sadhana.keystore")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }
+              }
+          }
+          GRADLE
+
       - name: Build debug APK
         if: steps.decide.outputs.build == 'true'
         run: |
           chmod +x android/gradlew
           cd android && ./gradlew assembleDebug --no-daemon
+
+      - name: Show the signing fingerprint
+        if: steps.decide.outputs.build == 'true'
+        run: |
+          "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | grep SHA-256
 
       - name: Upload APK
         if: steps.decide.outputs.build == 'true'
