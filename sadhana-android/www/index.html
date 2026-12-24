@@ -811,6 +811,7 @@ button.card:active, .card[role="button"]:active, a.card:active, .card[tabindex]:
   .frow .ft2 b { font-size: 13px; }
   #deityBody #segD, #pFx #segX { grid-template-columns: repeat(3, 1fr) !important; }
 }
+.tabs.seg.hseg { grid-template-columns: repeat(2, 1fr) !important; }
 @media (orientation: landscape) and (min-width: 900px) { .gnav, .gnav.hasSlider { position: fixed; left: 0; top: 0; bottom: 0; height: fit-content; margin: auto 0 auto 8px; } }
 </style>
 
@@ -848,7 +849,7 @@ button.card:active, .card[role="button"]:active, a.card:active, .card[tabindex]:
   </div>
   <input type="file" id="pfile" accept="application/pdf,.pdf" hidden>
 
-  <section class="panel" id="pFests" hidden><h2 class="fm">Festival sections</h2><div id="fsList" class="stack" style="display:flex;flex-direction:column;gap:10px"></div></section>
+  <section class="panel" id="pFests" hidden><nav class="tabs seg glass hseg" id="fsSeg" role="tablist" aria-label="Browse"><button class="tab" role="tab" type="button" data-fs="m" aria-selected="false">🕉️ Mantras</button><button class="tab" role="tab" type="button" data-fs="f" aria-selected="true">🪔 Festivals</button></nav><div id="fsList" class="stack" style="display:flex;flex-direction:column;gap:10px"></div></section>
   <section class="panel" id="pGen" hidden><div id="genBody" class="panel"></div></section>
   <section class="panel" id="pDeity" hidden><div id="deityBody" class="panel"></div></section>
   <section class="panel" id="pMant" hidden>
@@ -3673,7 +3674,7 @@ var PPARSE = (function () {
     if (v === "GD") { themeKey(dKey); setHdr("Mantras", devOf(dKey).name); renderDeity(); }
     if (v === "M") { var mm = LIB.mantras[mId]; themeKey(mm.deity); setHdr((devOf(mm.deity) || {}).name + " mantra", mm.title); renderMant(); }
     if (v === "X") { var ff = festOf(xId); themeKey(ff.deity); setHdr("Festival", ff.name); renderX(); }
-    if (v === "Fs") { themeKey("general"); setHdr("Sadhana", "Festivals"); var sh0 = sheetHtml(); $("fsList").innerHTML = sh0.slice(sh0.indexOf("</div>") + 6); }
+    if (v === "Fs") { themeKey("general"); setHdr("Sadhana", "Festivals"); renderFs(); }
     if (v === "Fe") { themeKey("general"); setHdr("Sadhana", "Festivals"); renderFest(); }
     if (v === "PA") { themeKey("general"); setHdr("Calendar", "Panchanga"); renderPanch(); }
     if (v === "D") { renderDay(); renderNudge(); } else if (v !== "Fe") $("nudge").hidden = true;
@@ -3776,6 +3777,19 @@ var PPARSE = (function () {
   $("tabC").addEventListener("click", function () { showTab("C"); });
   $("tabFe").addEventListener("click", function () { showTab("Fe"); });
   $("gG").addEventListener("click", function () { showTab("G"); });
+  var fsTab = "f";
+  function renderFs() {
+    Array.prototype.forEach.call($("fsSeg").querySelectorAll("[data-fs]"), function (b) { b.setAttribute("aria-selected", b.getAttribute("data-fs") === fsTab ? "true" : "false"); });
+    if (fsTab === "m") {
+      var g = '<div class="dgrid">';
+      LIB.deities.slice().filter(function (d) { return d.key !== "favorites"; }).sort(function (a, b) { return a.name.localeCompare(b.name); }).forEach(function (d) {
+        var n = d.key === "guru" ? LIB.groups.guru.common.length + LIB.groups.guru.smarta.length + LIB.groups.guru.vaishnava.length : LIB.groups[d.key].length, t = lt(d.key);
+        g += '<button class="dc glass" type="button" data-go="GD:' + d.key + '" style="--cl:' + t[1] + ";--cd:" + t[2] + '">' + badge(d.key) + '<b>' + de(d.key) + esc(d.name) + '</b><small>' + esc(d.sub) + '</small><em>' + n + ' mantras</em></button>';
+      });
+      $("fsList").innerHTML = g + "</div>";
+    } else { var sh0 = sheetHtml(); $("fsList").innerHTML = sh0.slice(sh0.indexOf("</div>") + 6); }
+  }
+  $("fsSeg").addEventListener("click", function (e) { var b = e.target.closest("[data-fs]"); if (!b) return; fsTab = b.getAttribute("data-fs"); renderFs(); });
   function sheetHtml() {
     return '<div class="fsh"><h2>Festival sections</h2><button class="close" id="fsClose" type="button" aria-label="Close">×</button></div>' + secs().map(function (s) {
       var f = nextOf(s.ids), t = lt(s.deity);
@@ -3857,10 +3871,8 @@ var PPARSE = (function () {
     } else if (cur === "X") {
       var f = festOf(xId); t = f.name;
       h += '<div class="dsec">This festival</div>' + menuRows([{ go: "X:" + xId + ":o", k: f.deity, t: "Overview", s: "Dates, why, puja steps" }, { go: "X:" + xId + ":c", k: f.deity, t: "Flashcards", s: "Learn step by step" }, { go: "X:" + xId + ":m", k: f.deity, t: "Mantras", s: f.mantras.length + " mantras" }]);
-      h += '<div class="dsec">Other festival sections</div>' + menuRows(secRows().filter(function (r) { return r.go !== "X:" + xId + ":o"; }));
     } else {
       t = cur === "Fe" ? "Festivals" : "Menu";
-      h += '<div class="dsec">Festival sections</div>' + menuRows(secRows());
       h += '<div class="dsec">Go to</div>' + menuRows(cur === "Fe" ? [{ go: "G", ic: "&#8962;", t: "Home", s: "All deities and gurus" }] : [{ go: "Fe", ic: "&#128197;", t: "Calendar", s: "Every major festival, with timings" }]);
     }
     $("dlist").innerHTML = h; return t;
