@@ -1025,6 +1025,7 @@ div.frows[data-n="1"] .frow > i { order: 2; margin-left: auto; }
       <button class="ghost dbtn" id="remSkip" type="button">Skip reminders for today</button>
     </div>
   </div>
+  <div class="dset"><p class="mut fine" id="wdgNote" hidden>📱 Home screen widget: long-press your home screen, tap Widgets, and add Sadhana. It shows today’s tithi, nakshatra, Rahu kalam and more, and updates every day.</p></div>
   <button class="ghost dbtn" id="upBtn" type="button">Upload panchanga PDF</button>
   <button class="ghost dbtn" id="tourBtn" type="button">🔄 Restart tutorial</button>
   <a class="ghost dbtn" id="apkLink" href="https://github.com/AbhishekSrinivas/Sadhana-App/releases/download/latest/Sadhana.apk" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none">⬇️ Download Android APK</a><p class="mut fine" id="apkNote">Android only. iPhone and iPad users keep using this page, because Apple does not allow APK installs.</p>
@@ -3940,7 +3941,7 @@ var PPARSE = (function () {
     Array.prototype.forEach.call($("fsheet").querySelectorAll("[data-tz]"), function (b) {
       b.addEventListener("click", function () {
         var k = tzCity(TZG[+b.getAttribute("data-tz")]); if (k < 0) return;
-        var was = csReq; csReq = false; $("citySel").value = String(k); $("citySel").dispatchEvent(new Event("change")); closeSheet(); allC = {}; fcache = {}; PA.y = 0;
+        var was = csReq; csReq = false; $("citySel").value = String(k); $("citySel").dispatchEvent(new Event("change")); closeSheet(); allC = {}; fcache = {}; PA.y = 0; try { if (window.widgetSync) setTimeout(window.widgetSync, 300); } catch (e) {}
         if (was) showTab(csTarget); else if (cur !== "D") showTab(curFull());
         toast("📍 " + (place ? place.name : "Time zone") + " selected");
       });
@@ -4145,6 +4146,30 @@ var PPARSE = (function () {
   $("tourSkip").addEventListener("click", tourClose);
   window.addEventListener("resize", function () { if (!$("tour").hidden) tourPlace(TOUR[tourI]); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("tour").hidden) tourClose(); });
+
+  /* ---------- Home screen widget data (Android app only) ---------- */
+  (function () {
+    function plug() { try { var C = window.Capacitor; if (!C || !C.isNativePlatform || !C.isNativePlatform()) return null; return C.Plugins && C.Plugins.SadhanaWidget || C.registerPlugin("SadhanaWidget"); } catch (e) { return null; } }
+    function ds(y, m, d) { return y + "-" + pad(m) + "-" + pad(d); }
+    var last = "";
+    function push() {
+      var P = plug(); if (!P || !place) return;
+      try {
+        var z = zoned(place.tz), out = [];
+        for (var i = 0; i < 10; i++) {
+          var t = new Date(z.y, z.m - 1, z.d + i), y = t.getFullYear(), m = t.getMonth() + 1, d = t.getDate(), wd = t.getDay();
+          var rr = panchRows(place, { y: y, m: m, d: d, wd: wd }); if (!rr) continue;
+          var pl = panchLite(place, y, m, d), fs = []; try { fs = pFest(y, m, d); } catch (e) {}
+          out.push({ d: ds(y, m, d), tithi: pl.tithi, nak: pl.nak, sr: rr[0].v, ss: rr[1].v, brm: rr[2].v, abh: rr[3].v, rahu: rr[5].v, yama: rr[6].v, gul: rr[7].v, m: mantraTitleFor(t), fest: fs[0] || "" });
+        }
+        var j = JSON.stringify(out); if (j === last) return; last = j;
+        P.setData({ json: j }).catch(function () {});
+      } catch (e) {}
+    }
+    function mantraTitleFor(t) { try { var k = WKD[t.getDay()], ids = deityIds(k), doy = Math.floor((t - new Date(t.getFullYear(), 0, 0)) / 864e5); return LIB.mantras[ids[doy % ids.length]].title; } catch (e) { return ""; } }
+    window.widgetSync = push;
+    if (plug()) { var n = $("wdgNote"); if (n) n.hidden = false; setTimeout(push, 3500); document.addEventListener("visibilitychange", function () { last = ""; push(); }); }
+  })();
 
   /* ---------- Reminders (Android app only): gentle local notifications ---------- */
   (function () {
