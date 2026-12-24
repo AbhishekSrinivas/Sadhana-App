@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg_paper">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|end" android:layout_marginEnd="14dp" android:layout_marginTop="2dp"
+        android:text="ॐ" android:textColor="#66E9C79B" android:textSize="64sp" android:fontFamily="serif" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="16dp">
+        <TextView android:id="@+id/w_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="THU, DEC 24" android:textColor="#B5611F" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.1" android:maxLines="1" android:ellipsize="end" />
+        <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Shukla Purnima" android:textColor="#3A2410" android:textSize="22sp" android:textStyle="bold" android:fontFamily="serif" android:layout_marginTop="4dp" android:maxLines="1" android:ellipsize="end" />
+        <TextView android:id="@+id/w_sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ardra nakshatra" android:textColor="#7A5A3A" android:textSize="13sp" android:maxLines="1" android:ellipsize="end" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="bottom" android:orientation="horizontal">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="8dp" android:orientation="vertical" android:padding="9dp" android:background="@drawable/widget_chip_paper">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Sunrise" android:textColor="#9A7A55" android:textSize="10.5sp" />
+                <TextView android:id="@+id/w_v1" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="6:38 AM" android:textColor="#3A2410" android:textSize="12.5sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:padding="9dp" android:background="@drawable/widget_chip_paper">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Rahu kalam" android:textColor="#B04A44" android:textSize="10.5sp" />
+                <TextView android:id="@+id/w_v2" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="1:44 PM to 3:09 PM" android:textColor="#3A2410" android:textSize="12.5sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

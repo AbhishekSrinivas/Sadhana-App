@@ -4150,6 +4150,7 @@ var PPARSE = (function () {
   (function () {
     function plug() { try { var C = window.Capacitor; if (!C || !C.isNativePlatform || !C.isNativePlatform()) return null; return C.Plugins && C.Plugins.SadhanaWidget || C.registerPlugin("SadhanaWidget"); } catch (e) { return null; } }
     function ds(y, m, d) { return y + "-" + pad(m) + "-" + pad(d); }
+    function mins(str) { var r = [], re = /(\d{1,2}):(\d{2})\s*([AaPp])?/g, x; while ((x = re.exec(String(str)))) { var h = +x[1], mi = +x[2]; if (x[3]) { h = h % 12 + (/[Pp]/.test(x[3]) ? 12 : 0); } r.push(h * 60 + mi); } return [r.length ? r[0] : -1, r.length > 1 ? r[1] : (r.length ? r[0] : -1)]; }
     var last = "";
     function push() {
       var P = plug(); if (!P || !place) return;
@@ -4159,7 +4160,7 @@ var PPARSE = (function () {
           var t = new Date(z.y, z.m - 1, z.d + i), y = t.getFullYear(), m = t.getMonth() + 1, d = t.getDate(), wd = t.getDay();
           var rr = panchRows(place, { y: y, m: m, d: d, wd: wd }); if (!rr) continue;
           var pl = panchLite(place, y, m, d), fs = []; try { fs = pFest(y, m, d); } catch (e) {}
-          out.push({ d: ds(y, m, d), tithi: pl.tithi, nak: pl.nak, sr: rr[0].v, ss: rr[1].v, brm: rr[2].v, abh: rr[3].v, rahu: rr[5].v, yama: rr[6].v, gul: rr[7].v, m: mantraTitleFor(t), fest: fs[0] || "" });
+          var ab = mins(rr[3].v), rh = mins(rr[5].v); out.push({ d: ds(y, m, d), tithi: pl.tithi, nak: pl.nak, sr: rr[0].v, ss: rr[1].v, brm: rr[2].v, abh: rr[3].v, rahu: rr[5].v, yama: rr[6].v, gul: rr[7].v, m: mantraTitleFor(t), fest: fs[0] || "", pl: place.gps ? "Your location" : String(place.name).split(" / ").pop().split(",")[0], srm: mins(rr[0].v)[0], ssm: mins(rr[1].v)[0], abm0: ab[0], abm1: ab[1], rm0: rh[0], rm1: rh[1] });
         }
         var j = JSON.stringify(out); if (j === last) return; last = j;
         P.setData({ json: j }).catch(function () {});

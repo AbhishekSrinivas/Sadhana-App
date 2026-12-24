@@ -18,9 +18,9 @@ public class SadhanaWidgetPlugin extends Plugin {
             return;
         }
         Context ctx = getContext();
-        SharedPreferences sp = ctx.getSharedPreferences(SadhanaWidget.PREFS, Context.MODE_PRIVATE);
+        SharedPreferences sp = ctx.getSharedPreferences(BaseWidget.PREFS, Context.MODE_PRIVATE);
         sp.edit().putString("days", json).apply();
-        SadhanaWidget.updateAll(ctx);
+        BaseWidget.updateAll(ctx);
         JSObject ret = new JSObject();
         ret.put("ok", true);
         call.resolve(ret);

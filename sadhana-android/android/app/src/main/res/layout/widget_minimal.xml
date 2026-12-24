@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="18dp" android:background="@drawable/widget_bg">
+    <TextView android:id="@+id/w_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="THU, DEC 24" android:textColor="#E9A66B" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.1" android:maxLines="1" android:ellipsize="end" />
+    <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+    <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Shukla Purnima" android:textColor="#E9EEFB" android:textSize="26sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+    <TextView android:id="@+id/w_sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ardra nakshatra" android:textColor="#9FA9C4" android:textSize="14sp" android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end" />
+    <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <View android:layout_width="8dp" android:layout_height="8dp" android:layout_marginEnd="8dp" android:background="@drawable/widget_dot" />
+        <TextView android:id="@+id/w_l2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Rahu kalam" android:textColor="#F08A86" android:textSize="14sp" android:layout_marginEnd="8dp" />
+        <TextView android:id="@+id/w_v2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="1:44 PM to 3:09 PM" android:textColor="#E9EEFB" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" />
+    </LinearLayout>
+</LinearLayout>
