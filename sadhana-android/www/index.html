@@ -811,6 +811,9 @@ button.card:active, .card[role="button"]:active, a.card:active, .card[tabindex]:
   .frow .ft2 b { font-size: 13px; }
   #deityBody #segD, #pFx #segX { grid-template-columns: repeat(3, 1fr) !important; }
 }
+#gFab { display: none !important; }
+.gnav { grid-template-columns: repeat(2, 1fr); }
+.tabs.seg.hseg { grid-template-columns: repeat(2, 1fr) !important; }
 @media (orientation: landscape) and (min-width: 900px) { .gnav, .gnav.hasSlider { position: fixed; left: 0; top: 0; bottom: 0; height: fit-content; margin: auto 0 auto 8px; } }
 </style>
 
@@ -3493,6 +3496,7 @@ var PPARSE = (function () {
   document.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.getAttribute && e.target.getAttribute("data-pday") !== null && e.target === document.activeElement && !e.target.querySelector(".pdet:focus")) { e.preventDefault(); e.target.click(); } });
   document.addEventListener("change", function (e) { if (e.target && e.target.id === "paDate") paShowDate(); });
   /* views */
+  var homeTab = "m"; try { homeTab = localStorage.getItem("sadhana-hometab") === "f" ? "f" : "m"; } catch (e) {}
   function renderGen() {
     var h = '<div class="hero glass"><div class="hk">\uD83D\uDE4F Vasudhaiva Kutumbakam \uD83D\uDE0A</div><h2>Mantras for every day</h2><p class="audnote">&#128266;&#128241; Audio (Listen and Word by word) works on mobile devices only.</p>' + streakHtml() + '</div>';
     h = '<div class="gl">' + h;
@@ -3508,8 +3512,12 @@ var PPARSE = (function () {
     if (nx && daysTo(nx.f.date) <= 15 && !(sgOn && sg.go === nx.s.v)) rows += frow("c3", "Next festival", nx.s.deity, nx.s.name, whenTxt(nx.f), nx.s.v);
     var fvn = LIB.groups.favorites.length; rows += frow("c5", "Saved", "favorites", "Favorites", fvn + (fvn === 1 ? " mantra" : " mantras"), "GD:favorites");
     if (rows) { var fn = (rows.match(/class="frow c[1345]/g) || []).length, fc = fn === 4 ? 2 : Math.min(3, Math.max(fn, 1)); h += '<div class="sech">\u2728 For you</div><div class="frows" data-n="' + fc + '" style="--n:' + fc + '">' + rows + "</div>"; }
-    h += '</div><div class="gr"><div class="sech">\uD83D\uDD49\uFE0F Deities and gurus</div><div class="dgrid">';
-    LIB.deities.slice().filter(function (d) { return d.key !== "favorites"; }).sort(function (a, b) { return a.name.localeCompare(b.name); }).forEach(function (d) {
+    h += '</div><div class="gr"><nav class="tabs seg glass hseg" role="tablist" aria-label="Browse"><button class="tab" role="tab" type="button" data-hs="m" aria-selected="' + (homeTab === "m") + '">\uD83D\uDD49\uFE0F Mantras</button><button class="tab" role="tab" type="button" data-hs="f" aria-selected="' + (homeTab === "f") + '">\uD83E\uDE94 Festivals</button></nav><div class="dgrid">';
+    if (homeTab === "f") secs().forEach(function (s) {
+      var f = nextOf(s.ids), t = lt(s.deity), n = f ? daysTo(f.date) : -1;
+      h += '<button class="dc glass" type="button" data-go="' + s.v + '" style="--cl:' + t[1] + ";--cd:" + t[2] + '">' + badge(s.deity) + '<b>' + esc(sEmo(s) + s.name) + '</b><small></small><em>' + (n < 0 ? "Dates soon" : n === 0 ? "Today" : n === 1 ? "Tomorrow" : "in " + n + " days") + '</em></button>';
+    });
+    else LIB.deities.slice().filter(function (d) { return d.key !== "favorites"; }).sort(function (a, b) { return a.name.localeCompare(b.name); }).forEach(function (d) {
       var n = d.key === "guru" ? LIB.groups.guru.common.length + LIB.groups.guru.smarta.length + LIB.groups.guru.vaishnava.length : LIB.groups[d.key].length, t = lt(d.key);
       h += '<button class="dc glass" type="button" data-go="GD:' + d.key + '" style="--cl:' + t[1] + ";--cd:" + t[2] + '">' + badge(d.key) + '<b>' + de(d.key) + esc(d.name) + '</b><small>' + esc(d.sub) + '</small><em>' + n + ' mantras</em></button>';
     });
@@ -3517,6 +3525,7 @@ var PPARSE = (function () {
     if (homeSearch) h = searchBarHtml();
     $("genBody").className = homeSearch ? "panel hs" : "panel";
     $("genBody").innerHTML = h; if (homeSearch) hookHomeSearch();
+    Array.prototype.forEach.call($("genBody").querySelectorAll("[data-hs]"), function (b) { b.addEventListener("click", function () { homeTab = b.getAttribute("data-hs"); try { localStorage.setItem("sadhana-hometab", homeTab); } catch (e) {} renderGen(); }); });
   }
   function deityIds(k) {
     if (k !== "guru") return LIB.groups[k];
@@ -3656,13 +3665,14 @@ var PPARSE = (function () {
     else if (v === "M" && !LIB.mantras[p[1]]) ok = false;
     else if (v === "X" && !festOf(p[1])) ok = false;
     if (!ok) { v = "G"; p = ["G"]; }
+    if (v === "Fs") { homeTab = "f"; v = "G"; p = ["G"]; }
     if (v === "M") { if (cur !== "M") mBack = curFull(); mId = p[1]; }
     if (v === "GD") { var dt2 = ["a", "c", "m"].indexOf(p[2]) >= 0 ? p[2] : "m"; if (cur !== "GD" || dKey !== p[1] || dt2 !== dTab) { xi = 0; xrev = false; } dKey = p[1]; dTab = dt2; }
     if (v === "X") { var nt = ["o", "c", "m"].indexOf(p[2]) >= 0 ? p[2] : "o"; if (cur !== "X" || xId !== p[1] || nt !== xTab) { xi = 0; xrev = false; } xId = p[1]; xTab = nt; }
     cur = v; homeSearch = false;
     var nav = v === "D" || v === "F" || v === "C", fabCtx = v === "X" || nav || (v === "M" && (mBack.charAt(0) === "X" || /^[DFC]$/.test(mBack)));
     $("tabD").setAttribute("aria-selected", v === "D"); $("tabF").setAttribute("aria-selected", v === "F"); $("tabC").setAttribute("aria-selected", v === "C");
-    $("gG").setAttribute("aria-selected", (v === "G" || v === "GD" || v === "M") && !fabCtx); $("gFab").setAttribute("aria-selected", fabCtx || v === "Fs"); $("tabFe").setAttribute("aria-selected", v === "Fe" || v === "PA");
+    $("gG").setAttribute("aria-selected", v !== "Fe" && v !== "PA"); $("gFab").setAttribute("aria-selected", fabCtx || v === "Fs"); $("tabFe").setAttribute("aria-selected", v === "Fe" || v === "PA");
     $("segN").hidden = !nav;
     $("pGen").hidden = v !== "G"; $("pFests").hidden = v !== "Fs"; $("pDeity").hidden = v !== "GD"; $("pMant").hidden = v !== "M"; $("pFx").hidden = v !== "X";
     $("pDay").hidden = v !== "D"; $("pFest").hidden = v !== "Fe"; $("pPa").hidden = v !== "PA"; $("pFlash").hidden = v !== "F"; $("pChant").hidden = v !== "C";
@@ -3900,8 +3910,7 @@ var PPARSE = (function () {
       { t: "Home", h: "\uD83D\uDE4F Vasudhaiva Kutumbakam \uD83D\uDE0A", p: "The whole world is one family. Welcome to Sadhana. Home is where the app opens. Note: audio works on mobile devices only." + (window.SADHANA_BUILD ? "" : " On Android you can download the APK from the menu. On iPhone and iPad, Apple does not allow APK installs, so keep using this page."), sel: null },
       { t: "Home", h: "\u2728 For you", p: "Your last section, today's suggestion and the next festival show up here.", sel: ".frow", skip: function () { return !document.querySelector(".frow"); } },
       { t: "Home", h: "Pick a deity", p: "Tap a deity or guru to learn about them and open their mantras. Each one has its own colour.", sel: ".dc" },
-      { t: "Home", h: "Festivals", p: "Tap Festivals for sections like Navratri and Ganesh Chaturthi.", sel: "#gFab", act: closeSheet },
-      { t: "Home", h: "Choose a festival", p: "Each festival shows how soon it comes. Tap one to open it.", sel: "#fsList .fsi", act: function () { showTab("Fs"); }, wait: 520 },
+      { t: "Home", h: "Mantras and festivals", p: "Switch between Mantras and Festivals here. Festivals has sections like Navratri and Ganesh Chaturthi, each showing how soon it comes.", sel: ".hseg", act: closeSheet },
       { t: "Home", h: "Calendar", p: "The Calendar lists every major festival with its date and timings.", sel: "#tabFe", act: closeSheet },
       { t: "Home", h: "Menu", p: "The menu changes with the page you are on. It also has your script and city, panchanga upload and Restart tutorial.", sel: "#menuBtn", act: closeSheet }
     ],
