@@ -428,6 +428,7 @@ button:focus-visible, select:focus-visible, .card:focus-visible { outline: 3px s
 .drawer.open { transform: none; visibility: visible; }
 .drawer h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 22px; }
 .dhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dact { display: flex; gap: 8px; align-items: center; } #otaBtn { display: inline-flex; align-items: center; justify-content: center; padding: 0; } #otaBtn[hidden] { display: none; } #otaBtn.busy svg { animation: otaSpin 1s linear infinite; } @keyframes otaSpin { 50% { transform: translateY(2px); opacity: .5; } }
 .close { width: 40px; height: 40px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 12px; font-size: 20px; cursor: pointer; }
 .dlist { display: flex; flex-direction: column; gap: 8px; }
 .dayb { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 6px; align-items: center; text-align: left; padding: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 14px; font: inherit; cursor: pointer; }
@@ -995,8 +996,8 @@ div.frows[data-n="1"] .frow > i { order: 2; margin-left: auto; }
 <div class="scrim" id="fscrim"></div>
 <div class="fsheet" id="fsheet" role="dialog" aria-label="Festival sections" aria-hidden="true"></div>
 <aside class="drawer" id="drawer" aria-label="Choose a day" aria-hidden="true">
-  <div class="dhead"><h2 id="dTitle">Nine days</h2><button class="close" id="closeBtn" type="button" aria-label="Close the menu">×</button></div>
-  <button class="ghost dbtn" id="otaBtn" type="button" hidden>⬇️ Check for updates</button><p class="mut fine" id="otaSt" hidden></p>
+  <div class="dhead"><h2 id="dTitle">Nine days</h2><span class="dact"><button class="close" id="otaBtn" type="button" aria-label="Check for updates" title="Check for updates" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5"/><path d="M12 11v8"/><path d="m9 16 3 3 3-3"/></svg></button><button class="close" id="closeBtn" type="button" aria-label="Close the menu">×</button></span></div>
+  <p class="mut fine" id="otaSt" hidden></p>
   <div id="dlist" class="dlist"></div>
   <p class="dnote" id="dNote">Colors follow the 2026 list reported by the Free Press Journal. They can change from year to year with the weekday Navratri begins.</p>
   <div class="dset"><label for="dLang">🔤 Script for mantras</label><select id="dLang" aria-label="Script for mantras"><option value="sa">Sanskrit · संस्कृतम्</option><option value="kn">Kannada · ಕನ್ನಡ</option><option value="ta">Tamil · தமிழ்</option><option value="te">Telugu · తెలుగు</option><option value="hi">Hindi · हिन्दी</option><option value="en">English letters</option></select>
