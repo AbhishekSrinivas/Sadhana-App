@@ -78,6 +78,12 @@ jobs:
         if: steps.decide.outputs.build == 'true'
         run: npx --yes @capacitor/assets generate --android
 
+      - name: Notification icon
+        if: steps.decide.outputs.build == 'true'
+        run: |
+          mkdir -p android/app/src/main/res/drawable
+          cp assets/android/ic_stat_sadhana.xml android/app/src/main/res/drawable/
+
       - name: Sync web files into the app
         if: steps.decide.outputs.build == 'true'
         run: npx cap sync android

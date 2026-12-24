@@ -850,6 +850,7 @@ div.frows[data-n="1"] .frow .bdg { order: 0; flex: none; }
 div.frows[data-n="1"] .frow .ft2 { display: flex; flex-direction: column; gap: 4px; order: 1; flex: 1; min-width: 0; }
 div.frows[data-n="1"] .frow .ft2 b { overflow-wrap: normal; word-break: normal; hyphens: none; }
 div.frows[data-n="1"] .frow > i { order: 2; margin-left: auto; }
+.remrow { display: flex; gap: 8px; align-items: center; } .remrow .sq { margin: 4px 0 10px; flex: 1; min-width: 0; } .remrow .ghost { min-height: 46px; margin-bottom: 6px; } .remrow .ghost[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; } .remrow:has(#remFOn) .ghost { flex: 1; text-align: left; padding: 0 14px; }
 @media (min-width: 700px) { .tchips { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (orientation: landscape) and (min-width: 900px) { .tchips { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (orientation: landscape) and (min-width: 900px) { .gnav, .gnav.hasSlider { position: fixed; left: 0; top: 0; bottom: 0; height: fit-content; margin: auto 0 auto 8px; } }
@@ -1008,6 +1009,21 @@ div.frows[data-n="1"] .frow > i { order: 2; margin-left: auto; }
     <label for="dTrad">🪔 Family tradition</label><select id="dTrad" aria-label="Family tradition"><option value="smarta">Smarta (Sringeri)</option><option value="vaishnava">Sri Vaishnava</option></select>
     <label>🔠 Text size</label><div class="tx3"><button class="ghost" type="button" data-tx="0" aria-pressed="true">A</button><button class="ghost" type="button" data-tx="1" aria-pressed="false">A+</button><button class="ghost" type="button" data-tx="2" aria-pressed="false">A++</button></div>
     <button class="ghost dbtn" id="themeBtn" type="button">🌓 Theme: Auto</button>
+  </div>
+  <div class="dsec">🔔 Reminders</div>
+  <div class="dset rem">
+    <button class="ghost dbtn" id="remBtn" type="button" aria-pressed="false">🔔 Reminders: Off</button>
+    <p class="mut fine" id="remNote">Gentle nudges to chant, even when the app is closed. Works in the Android app.</p>
+    <div id="remOpts" hidden>
+      <label for="remMT">🌅 Morning chant</label>
+      <div class="remrow"><input class="sq" id="remMT" type="time" value="06:30" aria-label="Morning reminder time"><button class="ghost" id="remMOn" type="button" aria-pressed="true">On</button></div>
+      <label for="remET">🪔 Evening aarti</label>
+      <div class="remrow"><input class="sq" id="remET" type="time" value="19:00" aria-label="Evening reminder time"><button class="ghost" id="remEOn" type="button" aria-pressed="false">Off</button></div>
+      <label>🎉 Festivals</label>
+      <div class="remrow"><button class="ghost" id="remFOn" type="button" aria-pressed="true">Evening before and on the day</button></div>
+      <button class="ghost dbtn" id="remTest" type="button">Send a test reminder</button>
+      <button class="ghost dbtn" id="remSkip" type="button">Skip reminders for today</button>
+    </div>
   </div>
   <button class="ghost dbtn" id="upBtn" type="button">Upload panchanga PDF</button>
   <button class="ghost dbtn" id="tourBtn" type="button">🔄 Restart tutorial</button>
@@ -3356,7 +3372,7 @@ var PPARSE = (function () {
   function ymd(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
   function stk() { try { return JSON.parse(lsGet(STK, "{}")) || {}; } catch (e) { return {}; } }
   function todayN() { try { var o = JSON.parse(lsGet("navadurga-today", "{}")) || {}; return o.d === ymd(new Date()) ? (o.n || 0) : 0; } catch (e) { return 0; } }
-  function streakBump() { try { lsSet("navadurga-today", JSON.stringify({ d: ymd(new Date()), n: todayN() + 1 })); } catch (e) {} var o = stk(), t0 = ymd(new Date()), y = new Date(); y.setDate(y.getDate() - 1); if (o.d === t0) return; o.n = o.d === ymd(y) ? (o.n || 0) + 1 : 1; o.d = t0; lsSet(STK, JSON.stringify(o)); }
+  function streakBump() { try { lsSet("navadurga-today", JSON.stringify({ d: ymd(new Date()), n: todayN() + 1 })); } catch (e) {} try { if (window.remSync) setTimeout(window.remSync, 400); } catch (e) {} var o = stk(), t0 = ymd(new Date()), y = new Date(); y.setDate(y.getDate() - 1); if (o.d === t0) return; o.n = o.d === ymd(y) ? (o.n || 0) + 1 : 1; o.d = t0; lsSet(STK, JSON.stringify(o)); }
   function streakNow() { var o = stk(), y = new Date(); y.setDate(y.getDate() - 1); return (o.d === ymd(new Date()) || o.d === ymd(y)) ? (o.n || 0) : 0; }
   function streakHtml() { var n = streakNow(); return '<p class="streak">\uD83E\uDE94 ' + (n > 0 ? n + (n === 1 ? " day streak" : " day streak") + (stk().d === ymd(new Date()) ? " \u00B7 done for today" : " \u00B7 chant today to keep it") : "Chant once today to start your streak") + "</p>"; }
   function favs() { try { var a = JSON.parse(lsGet(FVK, "[]")); return Array.isArray(a) ? a.filter(function (id) { return LIB.mantras[id]; }) : []; } catch (e) { return []; } }
@@ -4129,6 +4145,115 @@ var PPARSE = (function () {
   $("tourSkip").addEventListener("click", tourClose);
   window.addEventListener("resize", function () { if (!$("tour").hidden) tourPlace(TOUR[tourI]); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("tour").hidden) tourClose(); });
+
+  /* ---------- Reminders (Android app only): gentle local notifications ---------- */
+  (function () {
+    var RK = "navadurga-rem";
+    var MORN = [["A quiet minute", "Today's mantra is {m}. Even one round is enough."], ["Om my goodness, it is chant time", "{m} is waiting. Take one slow breath first."], ["Your sadhana, gently", "A few calm minutes with {m}."], ["Keep calm and chant on", "One round of {m} keeps your streak glowing."], ["Good morning", "Sit for a moment and chant {m}."]];
+    var EVE = [["Evening aarti time", "Light a diya and take a moment for {m}."], ["Wind down with a mantra", "A calm round of {m} before the day ends."], ["Still time to chant", "A short round of {m} still counts for today."]];
+    var busy = false, sig = "", perm = "";
+    function cfg() { var o = {}; try { o = JSON.parse(lsGet(RK, "{}")) || {}; } catch (e) {} return { on: !!o.on, m: o.m !== false, mt: o.mt || "06:30", e: !!o.e, et: o.et || "19:00", f: o.f !== false, skip: o.skip || 0 }; }
+    function put(o) { lsSet(RK, JSON.stringify(o)); }
+    function ln() { try { var C = window.Capacitor; if (!C || !C.isNativePlatform || !C.isNativePlatform()) return null; return C.Plugins && C.Plugins.LocalNotifications || C.registerPlugin("LocalNotifications"); } catch (e) { return null; } }
+    function sod(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); }
+    function at(day, hhmm) { var p = String(hhmm).split(":"), d = new Date(day); d.setHours(+p[0] || 0, +p[1] || 0, 0, 0); return d; }
+    function pick(a, i) { return a[((i % a.length) + a.length) % a.length]; }
+    function mantraFor(d) { var k = WKD[d.getDay()], ids = deityIds(k), doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5); return LIB.mantras[ids[doy % ids.length]].title; }
+    function list() {
+      var c = cfg(), out = [], now = Date.now(), t0 = sod(now);
+      if (!c.on) return out;
+      for (var i = 0; i < 7; i++) {
+        var d = new Date(t0); d.setDate(d.getDate() + i); var day = d.getTime(), seed = Math.floor((day + 12 * 36e5) / 864e5);
+        if (c.skip === day) continue;
+        var m = mantraFor(new Date(day + 12 * 36e5)), done = i === 0 && todayN() > 0;
+        function push(id, when, type, t, b, go) { if (when.getTime() > now + 30000) out.push({ id: id, title: t, body: b, schedule: { at: when, allowWhileIdle: true }, actionTypeId: type, extra: { go: go || "G" } }); }
+        if (!done) {
+          if (c.m) { var a = pick(MORN, seed); push(3000 + i * 10, at(day, c.mt), "chant", a[0], a[1].replace("{m}", m), "G"); }
+          if (c.e) { var b = pick(EVE, seed); push(3001 + i * 10, at(day, c.et), "chant", b[0], b[1].replace("{m}", m), "G"); }
+        }
+      }
+      if (c.f) {
+        var y = new Date().getFullYear(), fl = []; try { fl = festList(y).concat(festList(y + 1)); } catch (e) {}
+        fl.forEach(function (f, n) {
+          var fd = new Date(f.date + "T00:00:00"); if (isNaN(fd)) return; var fday = fd.getTime();
+          if (fday < t0 || fday > t0 + 8 * 864e5) return;
+          var nm = fname(f.id, f.name), eve = new Date(fday); eve.setDate(eve.getDate() - 1);
+          if (c.skip !== sod(eve)) { var w1 = at(eve.getTime(), "19:30"); if (w1.getTime() > now + 30000) out.push({ id: 4000 + n * 2, title: nm + " is tomorrow", body: "Plan your puja and check the timings.", schedule: { at: w1, allowWhileIdle: true }, actionTypeId: "fest", extra: { go: "Fe" } }); }
+          if (c.skip !== fday) { var w2 = at(fday, "07:00"); if (w2.getTime() > now + 30000) out.push({ id: 4001 + n * 2, title: "Happy " + nm, body: "Tap for today's timings and mantras.", schedule: { at: w2, allowWhileIdle: true }, actionTypeId: "fest", extra: { go: "Fe" } }); }
+        });
+      }
+      return out;
+    }
+    function status(t) { var n = $("remNote"); if (n) n.textContent = t; }
+    async function sync(force) {
+      var L = ln(); if (!L || busy) return; busy = true;
+      try {
+        var c = cfg(), l = list(), sg = JSON.stringify(l.map(function (n) { return [n.id, n.title, n.body, n.schedule.at.getTime()]; }));
+        if (force || sg !== sig) {
+          var p = (await L.checkPermissions()).display;
+          if (p !== "granted" && l.length) p = (await L.requestPermissions()).display;
+          perm = p;
+          var old = (await L.getPending()).notifications; if (old.length) await L.cancel({ notifications: old.map(function (n) { return { id: n.id }; }) });
+          if (p === "granted" || !c.on) { if (l.length) await L.schedule({ notifications: l }); sig = sg; }
+          if (c.on && p !== "granted") status("Allow notifications for Sadhana in Android settings to get reminders.");
+        }
+      } catch (e) { status("Reminders need the latest Sadhana APK. Download it from the menu once."); }
+      busy = false;
+    }
+    window.remSync = function () { try { sync(false); } catch (e) {} };
+    function paint() {
+      var c = cfg(), L = ln(), b = $("remBtn"); if (!b) return;
+      b.setAttribute("aria-pressed", String(c.on)); b.textContent = "\uD83D\uDD14 Reminders: " + (c.on ? "On" : "Off");
+      $("remOpts").hidden = !c.on || !L;
+      $("remMT").value = c.mt; $("remET").value = c.et;
+      [["remMOn", c.m], ["remEOn", c.e], ["remFOn", c.f]].forEach(function (x) { var el = $(x[0]); el.setAttribute("aria-pressed", String(x[1])); if (x[0] !== "remFOn") el.textContent = x[1] ? "On" : "Off"; });
+      $("remSkip").textContent = c.skip === sod(Date.now()) ? "Reminders skipped today. Tap to undo" : "Skip reminders for today";
+      status(L ? "Gentle nudges to chant, even when the app is closed. Notifications stay on this device." : "Reminders work in the Android app. Download the APK from this menu.");
+    }
+    function upd(f) { var c = cfg(); f(c); put(c); paint(); sync(true); }
+    document.addEventListener("click", function (e) {
+      var t = e.target; if (!t.closest) return;
+      if (t.closest("#remBtn")) { upd(function (c) { c.on = !c.on; }); toast(cfg().on ? "\uD83D\uDD14 Reminders on" : "Reminders off"); }
+      else if (t.closest("#remMOn")) upd(function (c) { c.m = !c.m; });
+      else if (t.closest("#remEOn")) upd(function (c) { c.e = !c.e; });
+      else if (t.closest("#remFOn")) upd(function (c) { c.f = !c.f; });
+      else if (t.closest("#remSkip")) { upd(function (c) { var d = sod(Date.now()); c.skip = c.skip === d ? 0 : d; }); toast(cfg().skip ? "Reminders skipped for today" : "Reminders back on for today"); }
+      else if (t.closest("#remTest")) test();
+    });
+    document.addEventListener("change", function (e) {
+      if (e.target.id === "remMT") upd(function (c) { c.mt = e.target.value || "06:30"; });
+      else if (e.target.id === "remET") upd(function (c) { c.et = e.target.value || "19:00"; });
+    });
+    async function test() {
+      var L = ln(); if (!L) { toast("Reminders work in the Android app"); return; }
+      try {
+        var p = (await L.checkPermissions()).display; if (p !== "granted") p = (await L.requestPermissions()).display;
+        if (p !== "granted") { toast("Allow notifications for Sadhana in Android settings"); return; }
+        var a = pick(MORN, Math.floor(Math.random() * 99)), m = mantraFor(new Date());
+        await L.schedule({ notifications: [{ id: 2999, title: a[0], body: a[1].replace("{m}", m), schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true }, actionTypeId: "chant", extra: { go: "G" } }] });
+        toast("Test reminder in 5 seconds. Lock your phone to see it.");
+      } catch (x) { toast("Could not send a test. Install the latest APK once."); }
+    }
+    function away() { try { var A = window.Capacitor.Plugins.App; if (A) A.minimizeApp(); } catch (e) {} }
+    function onAction(ev) {
+      var id = ev.actionId, c;
+      if (id === "ignore") { away(); return; }
+      if (id === "skip") { c = cfg(); c.skip = sod(Date.now()); put(c); paint(); sync(true); toast("Reminders skipped for today"); away(); return; }
+      var go = ev.notification && ev.notification.extra && ev.notification.extra.go || "G";
+      try { showTab(go); } catch (e) {}
+    }
+    var L0 = ln();
+    if (L0) {
+      try {
+        var skip = { id: "skip", title: "Skip today" }, ign = { id: "ignore", title: "Ignore" };
+        L0.registerActionTypes({ types: [{ id: "chant", actions: [{ id: "start", title: "Chant now" }, skip, ign] }, { id: "fest", actions: [{ id: "start", title: "Open" }, skip, ign] }] }).catch(function () {});
+        L0.addListener("localNotificationActionPerformed", onAction);
+      } catch (e) {}
+      setTimeout(function () { sync(true); }, 3000);
+      document.addEventListener("visibilitychange", function () { sync(false); });
+    }
+    paint();
+  })();
 
   /* app updates (APK build only: window.SADHANA_BUILD is set by the build) */
   (function () {
