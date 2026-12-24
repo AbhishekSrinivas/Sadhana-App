@@ -1010,8 +1010,8 @@ div.frows[data-n="1"] .frow > i { order: 2; margin-left: auto; }
     <label>🔠 Text size</label><div class="tx3"><button class="ghost" type="button" data-tx="0" aria-pressed="true">A</button><button class="ghost" type="button" data-tx="1" aria-pressed="false">A+</button><button class="ghost" type="button" data-tx="2" aria-pressed="false">A++</button></div>
     <button class="ghost dbtn" id="themeBtn" type="button">🌓 Theme: Auto</button>
   </div>
-  <div class="dsec">🔔 Reminders</div>
-  <div class="dset rem">
+  <div class="dsec" id="remHdr" style="display:none">🔔 Reminders</div>
+  <div class="dset rem" id="remBox" style="display:none">
     <button class="ghost dbtn" id="remBtn" type="button" aria-pressed="false">🔔 Reminders: Off</button>
     <p class="mut fine" id="remNote">Gentle nudges to chant, even when the app is closed. Works in the Android app.</p>
     <div id="remOpts" hidden>
@@ -1025,7 +1025,7 @@ div.frows[data-n="1"] .frow > i { order: 2; margin-left: auto; }
       <button class="ghost dbtn" id="remSkip" type="button">Skip reminders for today</button>
     </div>
   </div>
-  <div class="dset"><p class="mut fine" id="wdgNote" hidden>📱 Home screen widget: long-press your home screen, tap Widgets, and add Sadhana. It shows today’s tithi, nakshatra, Rahu kalam and more, and updates every day.</p></div>
+  <div class="dset" id="wdgBox" style="display:none"><p class="mut fine" id="wdgNote">📱 Home screen widget: long-press your home screen, tap Widgets, and add Sadhana. It shows today’s tithi, nakshatra, Rahu kalam and more, and updates every day.</p></div>
   <button class="ghost dbtn" id="upBtn" type="button">Upload panchanga PDF</button>
   <button class="ghost dbtn" id="tourBtn" type="button">🔄 Restart tutorial</button>
   <a class="ghost dbtn" id="apkLink" href="https://github.com/AbhishekSrinivas/Sadhana-App/releases/download/latest/Sadhana.apk" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none">⬇️ Download Android APK</a><p class="mut fine" id="apkNote">Android only. iPhone and iPad users keep using this page, because Apple does not allow APK installs.</p>
@@ -4168,7 +4168,7 @@ var PPARSE = (function () {
     }
     function mantraTitleFor(t) { try { var k = WKD[t.getDay()], ids = deityIds(k), doy = Math.floor((t - new Date(t.getFullYear(), 0, 0)) / 864e5); return LIB.mantras[ids[doy % ids.length]].title; } catch (e) { return ""; } }
     window.widgetSync = push;
-    if (plug()) { var n = $("wdgNote"); if (n) n.hidden = false; setTimeout(push, 3500); document.addEventListener("visibilitychange", function () { last = ""; push(); }); }
+    if (plug()) { var n = $("wdgBox"); if (n) n.style.display = ""; setTimeout(push, 3500); document.addEventListener("visibilitychange", function () { last = ""; push(); }); }
   })();
 
   /* ---------- Reminders (Android app only): gentle local notifications ---------- */
@@ -4229,7 +4229,7 @@ var PPARSE = (function () {
     function paint() {
       var c = cfg(), L = ln(), b = $("remBtn"); if (!b) return;
       b.setAttribute("aria-pressed", String(c.on)); b.textContent = "\uD83D\uDD14 Reminders: " + (c.on ? "On" : "Off");
-      $("remOpts").hidden = !c.on || !L;
+      $("remOpts").hidden = !c.on || !L; $("remHdr").style.display = $("remBox").style.display = L ? "" : "none";
       $("remMT").value = c.mt; $("remET").value = c.et;
       [["remMOn", c.m], ["remEOn", c.e], ["remFOn", c.f]].forEach(function (x) { var el = $(x[0]); el.setAttribute("aria-pressed", String(x[1])); if (x[0] !== "remFOn") el.textContent = x[1] ? "On" : "Off"; });
       $("remSkip").textContent = c.skip === sod(Date.now()) ? "Reminders skipped today. Tap to undo" : "Skip reminders for today";
