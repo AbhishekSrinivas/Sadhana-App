@@ -4189,7 +4189,7 @@ var PPARSE = (function () {
         var d = new Date(t0); d.setDate(d.getDate() + i); var day = d.getTime(), seed = Math.floor((day + 12 * 36e5) / 864e5);
         if (c.skip === day) continue;
         var m = mantraFor(new Date(day + 12 * 36e5)), done = i === 0 && todayN() > 0;
-        function push(id, when, type, t, b, go) { if (when.getTime() > now + 30000) out.push({ id: id, title: t, body: b, schedule: { at: when, allowWhileIdle: true }, actionTypeId: type, extra: { go: go || "G" } }); }
+        function push(id, when, type, t, b, go) { if (when.getTime() > now + 30000) out.push({ id: id, title: t, body: b, schedule: { at: when, allowWhileIdle: true }, largeIcon: "ic_large_sadhana", actionTypeId: type, extra: { go: go || "G" } }); }
         if (!done) {
           if (c.m) { var a = pick(MORN, seed); push(3000 + i * 10, at(day, c.mt), "chant", a[0], a[1].replace("{m}", m), "G"); }
           if (c.e) { var b = pick(EVE, seed); push(3001 + i * 10, at(day, c.et), "chant", b[0], b[1].replace("{m}", m), "G"); }
@@ -4201,8 +4201,8 @@ var PPARSE = (function () {
           var fd = new Date(f.date + "T00:00:00"); if (isNaN(fd)) return; var fday = fd.getTime();
           if (fday < t0 || fday > t0 + 8 * 864e5) return;
           var nm = fname(f.id, f.name), eve = new Date(fday); eve.setDate(eve.getDate() - 1);
-          if (c.skip !== sod(eve)) { var w1 = at(eve.getTime(), "19:30"); if (w1.getTime() > now + 30000) out.push({ id: 4000 + n * 2, title: nm + " is tomorrow", body: "Plan your puja and check the timings.", schedule: { at: w1, allowWhileIdle: true }, actionTypeId: "fest", extra: { go: "Fe" } }); }
-          if (c.skip !== fday) { var w2 = at(fday, "07:00"); if (w2.getTime() > now + 30000) out.push({ id: 4001 + n * 2, title: "Happy " + nm, body: "Tap for today's timings and mantras.", schedule: { at: w2, allowWhileIdle: true }, actionTypeId: "fest", extra: { go: "Fe" } }); }
+          if (c.skip !== sod(eve)) { var w1 = at(eve.getTime(), "19:30"); if (w1.getTime() > now + 30000) out.push({ id: 4000 + n * 2, title: nm + " is tomorrow", body: "Plan your puja and check the timings.", schedule: { at: w1, allowWhileIdle: true }, largeIcon: "ic_large_sadhana", actionTypeId: "fest", extra: { go: "Fe" } }); }
+          if (c.skip !== fday) { var w2 = at(fday, "07:00"); if (w2.getTime() > now + 30000) out.push({ id: 4001 + n * 2, title: "Happy " + nm, body: "Tap for today's timings and mantras.", schedule: { at: w2, allowWhileIdle: true }, largeIcon: "ic_large_sadhana", actionTypeId: "fest", extra: { go: "Fe" } }); }
         });
       }
       return out;
@@ -4253,7 +4253,7 @@ var PPARSE = (function () {
         var p = (await L.checkPermissions()).display; if (p !== "granted") p = (await L.requestPermissions()).display;
         if (p !== "granted") { toast("Allow notifications for Sadhana in Android settings"); return; }
         var a = pick(MORN, Math.floor(Math.random() * 99)), m = mantraFor(new Date());
-        await L.schedule({ notifications: [{ id: 2999, title: a[0], body: a[1].replace("{m}", m), schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true }, actionTypeId: "chant", extra: { go: "G" } }] });
+        await L.schedule({ notifications: [{ id: 2999, title: a[0], body: a[1].replace("{m}", m), schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true }, largeIcon: "ic_large_sadhana", actionTypeId: "chant", extra: { go: "G" } }] });
         toast("Test reminder in 5 seconds. Lock your phone to see it.");
       } catch (x) { toast("Could not send a test. Install the latest APK once."); }
     }

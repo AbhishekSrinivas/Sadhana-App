@@ -81,8 +81,7 @@ jobs:
       - name: Notification icon
         if: steps.decide.outputs.build == 'true'
         run: |
-          mkdir -p android/app/src/main/res/drawable
-          cp assets/android/ic_stat_sadhana.xml android/app/src/main/res/drawable/
+          cp -r assets/android/res/. android/app/src/main/res/
 
       - name: Sync web files into the app
         if: steps.decide.outputs.build == 'true'
