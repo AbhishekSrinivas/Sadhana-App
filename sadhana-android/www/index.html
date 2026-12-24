@@ -889,7 +889,7 @@ div.frows[data-n="1"] .frow > i { order: 2; margin-left: auto; }
   </div>
   <input type="file" id="pfile" accept="application/pdf,.pdf" hidden>
 
-  <section class="panel" id="pFests" hidden><nav class="tabs seg glass hseg" id="fsSeg" role="tablist" aria-label="Browse"><button class="tab" role="tab" type="button" data-fs="m" aria-selected="false">🕉️ Mantras</button><button class="tab" role="tab" type="button" data-fs="f" aria-selected="true">🪔 Festivals</button></nav><div id="fsList" class="stack" style="display:flex;flex-direction:column;gap:10px"></div></section>
+  <section class="panel" id="pFests" hidden><nav class="tabs seg glass hseg" id="fsSeg" role="tablist" aria-label="Browse"><button class="tab" role="tab" type="button" data-fs="m" aria-selected="true">🕉️ Mantras</button><button class="tab" role="tab" type="button" data-fs="f" aria-selected="false">🪔 Festivals</button></nav><div id="fsList" class="stack" style="display:flex;flex-direction:column;gap:10px"></div></section>
   <section class="panel" id="pGen" hidden><div id="genBody" class="panel"></div></section>
   <section class="panel" id="pDeity" hidden><div id="deityBody" class="panel"></div></section>
   <section class="panel" id="pMant" hidden>
@@ -3841,7 +3841,7 @@ var PPARSE = (function () {
   $("tabC").addEventListener("click", function () { showTab("C"); });
   $("tabFe").addEventListener("click", function () { showTab("Fe"); });
   $("gG").addEventListener("click", function () { showTab("G"); });
-  var fsTab = "f";
+  var fsTab = "m";
   function renderFs() {
     Array.prototype.forEach.call($("fsSeg").querySelectorAll("[data-fs]"), function (b) { b.setAttribute("aria-selected", b.getAttribute("data-fs") === fsTab ? "true" : "false"); });
     if (fsTab === "m") {
