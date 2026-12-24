@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      force_apk:
+        description: Build a new APK
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -20,6 +25,8 @@ jobs:
         working-directory: sadhana-android
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -30,7 +37,29 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Decide whether a new APK is needed
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          FORCE: ${{ inputs.force_apk }}
+          MSG: ${{ github.event.head_commit.message }}
+          RUN: ${{ github.run_number }}
+        run: |
+          build=false; why=""
+          if [ "$FORCE" = "true" ]; then build=true; why="manual request"; fi
+          if echo "$MSG" | grep -qi '\[apk\]'; then build=true; why="commit says [apk]"; fi
+          if [ $((RUN % 5)) -eq 0 ]; then build=true; why="every fifth build"; fi
+          if ! gh release view latest --json assets --jq '.assets[].name' 2>/dev/null | grep -qx Sadhana.apk; then build=true; why="no APK published yet"; fi
+          if [ "$build" = false ] && echo "$BEFORE" | grep -qvE '^0+$' && git cat-file -e "$BEFORE" 2>/dev/null; then
+            native=$(git diff --name-only "$BEFORE" HEAD -- sadhana-android | grep -E '^sadhana-android/(package(-lock)?\.json|capacitor\.config\.json|native-shim\.js|shim\.js|assets/|android/)' | grep -v 'android/app/src/main/assets/public' || true)
+            if [ -n "$native" ]; then build=true; why="native files changed"; fi
+          fi
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "APK build: $build ($why)"
+
       - name: Install Capacitor
+        if: steps.decide.outputs.build == 'true'
         run: |
           npm install
           npm install @capacitor/haptics@^8
@@ -46,17 +75,21 @@ jobs:
           grep -q native-shim www/app.html || sed -i "s#</body>#<script src='native-shim.js'></script></body>#" www/app.html
 
       - name: App icon (Panchanga wheel)
+        if: steps.decide.outputs.build == 'true'
         run: npx --yes @capacitor/assets generate --android
 
       - name: Sync web files into the app
+        if: steps.decide.outputs.build == 'true'
         run: npx cap sync android
 
       - name: Build debug APK
+        if: steps.decide.outputs.build == 'true'
         run: |
           chmod +x android/gradlew
           cd android && ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK
+        if: steps.decide.outputs.build == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: Sadhana-APK
@@ -64,7 +97,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish as the latest release
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.decide.outputs.build == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -73,3 +106,10 @@ jobs:
           gh release create latest Sadhana.apk www/app.html www/version.json \
             --title "Sadhana (latest build)" \
             --notes "Debug APK built from commit ${GITHUB_SHA::7}. Download Sadhana.apk, open it on an Android device and allow installs from this source. app.html and version.json are what installed apps download when they check for updates."
+
+      - name: Publish app update only (keeps the existing APK)
+        if: github.ref == 'refs/heads/main' && steps.decide.outputs.build != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload latest www/app.html www/version.json --clobber
