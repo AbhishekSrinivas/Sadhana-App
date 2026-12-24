@@ -4018,13 +4018,11 @@ var PPARSE = (function () {
     if (cur === "GD" || cur === "M") {
       var dk = cur === "GD" ? dKey : LIB.mantras[mId].deity, dv = devOf(dk); t = dv.name;
       h += '<div class="dsec">Mantras of ' + esc(dv.name) + "</div>" + menuRows(deityIds(dk).map(function (id) { return { go: "M:" + id, k: dk, t: LIB.mantras[id].title }; }));
-      h += '<div class="dsec">Go to</div>' + menuRows([{ go: "G", ic: "&#8962;", t: "Today", s: "Your day at a glance" }]);
     } else if (cur === "X") {
       var f = festOf(xId); t = f.name;
       h += '<div class="dsec">This festival</div>' + menuRows([{ go: "X:" + xId + ":o", k: f.deity, t: "Overview", s: "Dates, why, puja steps" }, { go: "X:" + xId + ":c", k: f.deity, t: "Flashcards", s: "Learn step by step" }, { go: "X:" + xId + ":m", k: f.deity, t: "Mantras", s: f.mantras.length + " mantras" }]);
     } else {
       t = cur === "Fe" ? "Festivals" : "Menu";
-      h += '<div class="dsec">Go to</div>' + menuRows(cur === "Fe" ? [{ go: "G", ic: "&#8962;", t: "Today", s: "Your day at a glance" }] : [{ go: "Fe", ic: "&#128197;", t: "Calendar", s: "Every major festival, with timings" }]);
     }
     $("dlist").innerHTML = h; return t;
   }
