@@ -3646,7 +3646,7 @@ var PPARSE = (function () {
   function renderGen() {
     var tm = todayMantra();
     var land = window.matchMedia && matchMedia("(orientation: landscape) and (min-width: 900px)").matches;
-    var h = '<div class="gl">' + (land ? todayHtml() + quickHtml() : practiceHtml(tm) + todayHtml() + quickHtml());
+    var h = '<div class="gl">' + (land ? todayHtml() : practiceHtml(tm) + quickHtml() + todayHtml());
     var rows = "", sg = null, sdone = ""; try { sg = findSugg(); sdone = localStorage.getItem(SKEY) || ""; } catch (e) {}
     function frow(cls, lab, k, t, sub, go, sk) { return '<button class="frow ' + cls + '" type="button" data-go="' + go + '"' + (sk ? ' data-sk="' + esc(sk) + '"' : "") + ' style="--cl:' + lt(k)[1] + ";--cd:" + lt(k)[2] + '">' + badge(k) + '<span class="ft2"><em>' + esc(lab) + "</em><b>" + esc(t) + "</b><small>" + esc(sub) + '</small></span><i aria-hidden="true">&rsaquo;</i></button>'; }
     var cr = contRows(); if (LAST.at === "m") cr.reverse();
@@ -3657,7 +3657,7 @@ var PPARSE = (function () {
     var nx = secs().map(function (s) { return { s: s, f: nextOf(s.ids) }; }).filter(function (x) { return x.f; }).sort(function (a, b) { return a.f.date < b.f.date ? -1 : 1; })[0];
     if (nx && daysTo(nx.f.date) <= 15 && !(sgOn && sg.go === nx.s.v)) { var dn = daysTo(nx.f.date), lt3 = lt(nx.s.deity); rows += '<button class="frow c3 fday" type="button" data-go="' + nx.s.v + '" style="--cl:' + lt3[1] + ";--cd:" + lt3[2] + '"><span class="bdg fbig"><b>' + (dn <= 0 ? "Today" : dn) + "</b>" + (dn <= 0 ? "" : "<small>" + (dn === 1 ? "day" : "days") + "</small>") + '</span><span class="ft2"><em>Next festival</em><b>' + esc(nx.s.name) + "</b><small>" + esc(whenTxt(nx.f)) + '</small></span><i aria-hidden="true">&rsaquo;</i></button>'; }
     var fvn = LIB.groups.favorites.length; rows += frow(fvn ? "c5" : "c5 empty", "Saved", "favorites", "Favorites", fvn ? fvn + (fvn === 1 ? " mantra" : " mantras") : "Tap the heart on a mantra to save it", "GD:favorites");
-    h += '</div><div class="gr">' + (land ? practiceHtml(tm) : "");
+    h += '</div><div class="gr">' + (land ? practiceHtml(tm) + quickHtml() : "");
     if (rows) { var fn = (rows.match(/class="frow c[1345]/g) || []).length, fc = fn === 4 ? 2 : Math.min(3, Math.max(fn, 1)); h += '<div class="sech">\u2728 For you</div><div class="frows" data-n="' + fc + '" style="--n:' + fc + '">' + rows + "</div>"; }
     h += thoughtHtml(tm) + "</div>";
     if (homeSearch) h = searchBarHtml();
