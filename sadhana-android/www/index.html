@@ -887,6 +887,9 @@ html[data-theme="dark"] .tchip.live .rst { color: #ff8a84; }
 @media (orientation: landscape) and (min-width: 900px) {
   #genBody:not(.hs) .gl, #genBody:not(.hs) .gr { max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 8px; }
 }
+.tprac .qa { gap: 6px; margin-top: 2px; }
+.tprac .qa button { min-height: 40px; flex-direction: row; gap: 6px; border-radius: 12px; font-size: 13px; background: color-mix(in srgb, var(--surface) 60%, transparent); box-shadow: none; }
+.tprac .qa svg { width: 18px; height: 18px; }
 @keyframes tin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes pin { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
 main > .panel:not([hidden]) { animation: pin .28s ease both; }
@@ -3631,7 +3634,7 @@ var PPARSE = (function () {
   function practiceHtml(tm) {
     var m = LIB.mantras[tm.id], t = lt(tm.k), n = todayN(), C = 2 * Math.PI * 26, off = C * (1 - Math.min(1, n / 108));
     var ring = '<div class="tring" role="img" aria-label="' + n + ' of 108 chants today"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="t" cx="32" cy="32" r="26"/><circle class="p" cx="32" cy="32" r="26" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/></svg><b>' + n + "</b></div>";
-    return '<div class="tcard glass tprac" style="--cl:' + t[1] + ";--cd:" + t[2] + '"><div class="tdate">Daily practice</div><div class="tpr">' + badge(tm.k) + '<div class="tpt"><b>' + esc(m.title) + "</b><small>" + esc(tm.day + " \u00B7 " + (devOf(tm.k) ? devOf(tm.k).name : "")) + "</small></div>" + ring + "</div>" + streakHtml() + '<p class="streak tcount">' + (n > 0 ? n + " of 108 chants today" : "No chants yet today. Goal is 108.") + '</p><button class="primary tchant" type="button" data-go="M:' + tm.id + '">Chant now</button></div>';
+    return '<div class="tcard glass tprac" style="--cl:' + t[1] + ";--cd:" + t[2] + '"><div class="tdate">Daily practice</div><div class="tpr">' + badge(tm.k) + '<div class="tpt"><b>' + esc(m.title) + "</b><small>" + esc(tm.day + " \u00B7 " + (devOf(tm.k) ? devOf(tm.k).name : "")) + "</small></div>" + ring + "</div>" + streakHtml() + '<p class="streak tcount">' + (n > 0 ? n + " of 108 chants today" : "No chants yet today. Goal is 108.") + '</p><button class="primary tchant" type="button" data-go="M:' + tm.id + '">Chant now</button>' + quickHtml() + '</div>';
   }
   function quickHtml() {
     var ic = { l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9v6h3l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>', c: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg>', s: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>' };
@@ -3646,7 +3649,7 @@ var PPARSE = (function () {
   function renderGen() {
     var tm = todayMantra();
     var land = window.matchMedia && matchMedia("(orientation: landscape) and (min-width: 900px)").matches;
-    var h = '<div class="gl">' + (land ? todayHtml() : practiceHtml(tm) + quickHtml() + todayHtml());
+    var h = '<div class="gl">' + (land ? todayHtml() : practiceHtml(tm) + todayHtml());
     var rows = "", sg = null, sdone = ""; try { sg = findSugg(); sdone = localStorage.getItem(SKEY) || ""; } catch (e) {}
     function frow(cls, lab, k, t, sub, go, sk) { return '<button class="frow ' + cls + '" type="button" data-go="' + go + '"' + (sk ? ' data-sk="' + esc(sk) + '"' : "") + ' style="--cl:' + lt(k)[1] + ";--cd:" + lt(k)[2] + '">' + badge(k) + '<span class="ft2"><em>' + esc(lab) + "</em><b>" + esc(t) + "</b><small>" + esc(sub) + '</small></span><i aria-hidden="true">&rsaquo;</i></button>'; }
     var cr = contRows(); if (LAST.at === "m") cr.reverse();
@@ -3657,7 +3660,7 @@ var PPARSE = (function () {
     var nx = secs().map(function (s) { return { s: s, f: nextOf(s.ids) }; }).filter(function (x) { return x.f; }).sort(function (a, b) { return a.f.date < b.f.date ? -1 : 1; })[0];
     if (nx && daysTo(nx.f.date) <= 15 && !(sgOn && sg.go === nx.s.v)) { var dn = daysTo(nx.f.date), lt3 = lt(nx.s.deity); rows += '<button class="frow c3 fday" type="button" data-go="' + nx.s.v + '" style="--cl:' + lt3[1] + ";--cd:" + lt3[2] + '"><span class="bdg fbig"><b>' + (dn <= 0 ? "Today" : dn) + "</b>" + (dn <= 0 ? "" : "<small>" + (dn === 1 ? "day" : "days") + "</small>") + '</span><span class="ft2"><em>Next festival</em><b>' + esc(nx.s.name) + "</b><small>" + esc(whenTxt(nx.f)) + '</small></span><i aria-hidden="true">&rsaquo;</i></button>'; }
     var fvn = LIB.groups.favorites.length; rows += frow(fvn ? "c5" : "c5 empty", "Saved", "favorites", "Favorites", fvn ? fvn + (fvn === 1 ? " mantra" : " mantras") : "Tap the heart on a mantra to save it", "GD:favorites");
-    h += '</div><div class="gr">' + (land ? practiceHtml(tm) + quickHtml() : "");
+    h += '</div><div class="gr">' + (land ? practiceHtml(tm) : "");
     if (rows) { var fn = (rows.match(/class="frow c[1345]/g) || []).length, fc = fn === 4 ? 2 : Math.min(3, Math.max(fn, 1)); h += '<div class="sech">\u2728 For you</div><div class="frows" data-n="' + fc + '" style="--n:' + fc + '">' + rows + "</div>"; }
     h += thoughtHtml(tm) + "</div>";
     if (homeSearch) h = searchBarHtml();
