@@ -128,6 +128,8 @@ button:focus-visible, select:focus-visible, .card:focus-visible { outline: 3px s
 .cstat .t { font: 400 22px var(--font-display); }
 .cstat .gl { font-size: 14px; color: var(--muted); }
 .cact { display: flex; gap: 10px; width: 100%; }
+.frow.c2 .bdg { order: 0; }
+.frow.c2 .fact { display: flex; gap: 8px; flex-wrap: wrap; }
 .cact { gap: 10px; }
 .cact .ghost { min-height: 42px; font-size: 14px; padding: 6px; }
 .cstat { align-items: center; text-align: center; }
@@ -855,6 +857,44 @@ div.frows[data-n="1"] .frow > i { order: 2; margin-left: auto; }
 @media (min-width: 700px) { .tchips { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (orientation: landscape) and (min-width: 900px) { .tchips { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (orientation: landscape) and (min-width: 900px) { .gnav, .gnav.hasSlider { position: fixed; left: 0; top: 0; bottom: 0; height: fit-content; margin: auto 0 auto 8px; } }
+
+/* ui refinements */
+.dtiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0 4px; }
+.dtile { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; min-height: 64px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--fg); font: 600 14px var(--font-body); text-align: left; }
+.dtile.btn { cursor: pointer; align-items: flex-start; }
+.dtile.btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.dtile.wide { grid-column: 1 / -1; }
+.dtile label { font-size: 12px; color: var(--muted); letter-spacing: .04em; }
+.dtile select { width: 100%; min-height: 36px !important; border-radius: 10px; padding: 0 6px; font-size: 14px; }
+.dtile .cbtn { margin: 0; min-height: 36px; padding: 4px 8px; width: 100%; font-size: 14px; }
+.dtile .tx3 .ghost { min-height: 40px; }
+.tring { position: relative; width: 64px; height: 64px; flex: none; margin-left: auto; }
+.tring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.tring circle { fill: none; stroke-width: 6; stroke-linecap: round; }
+.tring .t { stroke: var(--line); } .tring .p { stroke: var(--cl, var(--accent)); transition: stroke-dashoffset .6s ease; }
+.tring b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; }
+.tchip.live { border-color: color-mix(in srgb, #d9534f 75%, var(--line)); background: color-mix(in srgb, #d9534f 14%, var(--surface)); }
+.tchip .rst { display: block; font-style: normal; font-size: 12px; font-weight: 600; margin-top: 2px; color: var(--muted); }
+.tchip.live .rst { color: #d9534f; }
+html[data-theme="dark"] .tchip.live .rst { color: #ff8a84; }
+.frow.fday .fbig { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 64px; padding: 6px 4px; border-radius: 14px; background: color-mix(in srgb, var(--cl) 22%, var(--surface)); }
+.frow.fday .fbig b { font-size: 30px; line-height: 1; font-weight: 700; }
+.frow.fday .fbig small { font-size: 12px; color: var(--muted); }
+.frow.empty { opacity: .9; border-style: dashed; }
+.cact { gap: 10px; } .cact .ghost { min-height: 52px; }
+#mundo { flex: 2; font-weight: 700; }
+#pMant .bigorb, #pChant .bigorb { width: min(78vw, 300px); }
+@media (orientation: landscape) and (min-width: 900px) {
+  #genBody:not(.hs) .gl, #genBody:not(.hs) .gr { max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 8px; }
+}
+@keyframes tin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes pin { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+main > .panel:not([hidden]) { animation: pin .28s ease both; }
+#genBody.in .gl > *, #genBody.in .gr > * { animation: tin .45s ease both; }
+#genBody.in .gl > :nth-child(2), #genBody.in .gr > :nth-child(2) { animation-delay: 70ms; }
+#genBody.in .gl > :nth-child(3), #genBody.in .gr > :nth-child(3) { animation-delay: 140ms; }
+#genBody.in .gr > :nth-child(4) { animation-delay: 210ms; }
+@media (prefers-reduced-motion: reduce) { main > .panel:not([hidden]), #genBody.in .gl > *, #genBody.in .gr > * { animation: none !important; } }
 </style>
 
 <div class="cosmos" id="cosmos" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
@@ -904,7 +944,7 @@ div.frows[data-n="1"] .frow > i { order: 2; margin-left: auto; }
     </div>
     <div class="cstat"><span class="t" id="mstat"></span></div>
     <div class="cgoals" id="mgoals" role="group" aria-label="Goal for this mantra"></div>
-    <div class="cact"><button class="ghost" id="mundo" type="button">Undo one</button><button class="ghost" id="mreset" type="button">Reset count</button></div></div>
+    <div class="cact"><button class="ghost" id="mundo" type="button">↩ Undo one</button><button class="ghost" id="mreset" type="button">Reset count</button></div></div>
   </section>
   <section class="panel" id="pFx" hidden>
     <div class="tabs seg glass" id="segX" role="tablist" aria-label="Festival section"><button class="tab" type="button" role="tab" data-x="o" aria-selected="true">📜 Overview</button><button class="tab" type="button" role="tab" data-x="c" aria-selected="false">🪷 Cards</button><button class="tab" type="button" role="tab" data-x="m" aria-selected="false">🔔 Mantras</button></div>
@@ -1000,17 +1040,16 @@ div.frows[data-n="1"] .frow > i { order: 2; margin-left: auto; }
   <p class="mut fine" id="otaSt" hidden></p>
   <div id="dlist" class="dlist"></div>
   <p class="dnote" id="dNote">Colors follow the 2026 list reported by the Free Press Journal. They can change from year to year with the weekday Navratri begins.</p>
-  <div class="dset"><label for="dLang">🔤 Script for mantras</label><select id="dLang" aria-label="Script for mantras"><option value="sa">Sanskrit · संस्कृतम्</option><option value="kn">Kannada · ಕನ್ನಡ</option><option value="ta">Tamil · தமிழ்</option><option value="te">Telugu · తెలుగు</option><option value="hi">Hindi · हिन्दी</option><option value="en">English letters</option></select>
-  <label>📍 Time zone for timings and dates</label><button id="dCityBtn" class="cbtn" type="button" aria-haspopup="dialog"></button></div>
-  <div class="dsec">✨ Simple mode</div>
-  <div class="dset sm">
-    <button class="ghost dbtn" id="simpleBtn" type="button" aria-pressed="false">✨ Simple mode: Off</button>
-    <p class="mut fine">Keeps only the basics: mantras, Listen and the counter. Hides festival suggestions, Word by word, speed and flashcards.</p>
-    <button class="ghost dbtn" id="searchBtn" type="button">🔎 Search mantras</button>
-    <label for="dTrad">🪔 Family tradition</label><select id="dTrad" aria-label="Family tradition"><option value="smarta">Smarta (Sringeri)</option><option value="vaishnava">Sri Vaishnava</option></select>
-    <label>🔠 Text size</label><div class="tx3"><button class="ghost" type="button" data-tx="0" aria-pressed="true">A</button><button class="ghost" type="button" data-tx="1" aria-pressed="false">A+</button><button class="ghost" type="button" data-tx="2" aria-pressed="false">A++</button></div>
-    <button class="ghost dbtn" id="themeBtn" type="button">🌓 Theme: Auto</button>
+  <div class="dtiles">
+    <div class="dtile"><label for="dLang">🔤 Script</label><select id="dLang" aria-label="Script for mantras"><option value="sa">Sanskrit · संस्कृतम्</option><option value="kn">Kannada · ಕನ್ನಡ</option><option value="ta">Tamil · தமிழ்</option><option value="te">Telugu · తెలుగు</option><option value="hi">Hindi · हिन्दी</option><option value="en">English letters</option></select></div>
+    <div class="dtile"><label>📍 Time zone</label><button id="dCityBtn" class="cbtn" type="button" aria-haspopup="dialog"></button></div>
+    <div class="dtile"><label for="dTrad">🪔 Tradition</label><select id="dTrad" aria-label="Family tradition"><option value="smarta">Smarta (Sringeri)</option><option value="vaishnava">Sri Vaishnava</option></select></div>
+    <button class="dtile btn" id="themeBtn" type="button">🌓 Theme: Auto</button>
+    <button class="dtile btn" id="simpleBtn" type="button" aria-pressed="false">✨ Simple mode: Off</button>
+    <button class="dtile btn" id="searchBtn" type="button">🔎 Search mantras</button>
+    <div class="dtile wide"><label>🔠 Text size</label><div class="tx3"><button class="ghost" type="button" data-tx="0" aria-pressed="true">A</button><button class="ghost" type="button" data-tx="1" aria-pressed="false">A+</button><button class="ghost" type="button" data-tx="2" aria-pressed="false">A++</button></div></div>
   </div>
+  <p class="mut fine">Simple mode keeps only mantras, Listen and the counter. It hides festival suggestions, Word by word, speed and flashcards.</p>
   <div class="dsec" id="remHdr" style="display:none">🔔 Reminders</div>
   <div class="dset rem" id="remBox" style="display:none">
     <button class="ghost dbtn" id="remBtn" type="button" aria-pressed="false">🔔 Reminders: Off</button>
@@ -3554,6 +3593,27 @@ var PPARSE = (function () {
   document.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.getAttribute && e.target.getAttribute("data-pday") !== null && e.target === document.activeElement && !e.target.querySelector(".pdet:focus")) { e.preventDefault(); e.target.click(); } });
   document.addEventListener("change", function (e) { if (e.target && e.target.id === "paDate") paShowDate(); });
   /* views */
+  function rahuLive(pl, v) {
+    try {
+      var t = String(v).match(/(\d{1,2}):(\d{2})\s*([AP]M)/gi); if (!t || t.length < 2) return null;
+      function mm(x) { var q = x.match(/(\d{1,2}):(\d{2})\s*([AP]M)/i), h = +q[1] % 12; if (/p/i.test(q[3])) h += 12; return h * 60 + +q[2]; }
+      var a = mm(t[0]), b = mm(t[1]), f = new Intl.DateTimeFormat("en-US", { timeZone: pl.tz, hour: "numeric", minute: "numeric", hour12: false }).formatToParts(new Date()), H = 0, M = 0;
+      f.forEach(function (x) { if (x.type === "hour") H = +x.value % 24; if (x.type === "minute") M = +x.value; });
+      var n = H * 60 + M;
+      function dur(d) { var h = Math.floor(d / 60), m = d % 60; return (h ? h + "h " : "") + m + "m"; }
+      if (n >= a && n < b) return { on: true, txt: "Active now, ends in " + dur(b - n) };
+      if (n < a) return { on: false, txt: "Starts in " + dur(a - n) };
+      return { on: false, txt: "Over for today" };
+    } catch (e) { return null; }
+  }
+  var rahuT = null;
+  function rahuTick() {
+    clearInterval(rahuT);
+    rahuT = setInterval(function () {
+      if (cur !== "G" || !place || document.hidden) return;
+      try { var z = zoned(place.tz), rr = panchRows(place, z), rl = rahuLive(place, rr[5].v), c = $("rahuChip"), e = $("rahuSt"); if (c && e && rl) { e.textContent = rl.txt; c.classList.toggle("live", !!rl.on); } } catch (er) {}
+    }, 30000);
+  }
   function todayHtml() {
     var tz = place ? place.tz : undefined, now = new Date();
     var dt = now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric", timeZone: tz });
@@ -3562,14 +3622,16 @@ var PPARSE = (function () {
     if (place) { try { var z = zoned(place.tz); pl = panchLite(place, z.y, z.m, z.d); rr = panchRows(place, z); } catch (e) {} }
     if (pl && rr) {
       h += '<div class="tmain"><div><small>Tithi</small><b>' + esc(pl.tithi) + '</b></div><div><small>Nakshatra</small><b>' + esc(pl.nak) + "</b></div></div>";
-      h += '<div class="tchips">' + [[rr[0], "Sunrise"], [rr[2], "Brahma muhurta"], [rr[3], "Abhijit muhurta"], [rr[5], "Rahu kalam"]].map(function (x) { return '<div class="tchip ' + (x[0].c || "") + '"><small>' + x[1] + "</small><b>" + esc(x[0].v) + "</b></div>"; }).join("") + "</div>";
+      var rl = rahuLive(place, rr[5].v);
+      h += '<div class="tchips">' + [[rr[0], "Sunrise"], [rr[2], "Brahma muhurta"], [rr[3], "Abhijit muhurta"], [rr[5], "Rahu kalam"]].map(function (x, i) { var live = i === 3 && rl && rl.on; return '<div class="tchip ' + (x[0].c || "") + (live ? " live" : "") + '"' + (i === 3 ? ' id="rahuChip"' : "") + '><small>' + x[1] + "</small><b>" + esc(x[0].v) + "</b>" + (i === 3 && rl ? '<em class="rst" id="rahuSt">' + esc(rl.txt) + "</em>" : "") + "</div>"; }).join("") + "</div>";
       h += '<button class="tlink" type="button" data-go="PA">Full panchanga &rsaquo;</button>';
     } else h += '<p class="mut fine">Choose your time zone to see today\u2019s tithi, nakshatra and timings.</p><button class="ghost dbtn" type="button" data-hact="tz">\uD83D\uDCCD Choose time zone</button>';
     return h + "</div>";
   }
   function practiceHtml(tm) {
-    var m = LIB.mantras[tm.id], t = lt(tm.k), n = todayN();
-    return '<div class="tcard glass tprac" style="--cl:' + t[1] + ";--cd:" + t[2] + '"><div class="tdate">Daily practice</div><div class="tpr">' + badge(tm.k) + '<div class="tpt"><b>' + esc(m.title) + "</b><small>" + esc(tm.day + " \u00B7 " + (devOf(tm.k) ? devOf(tm.k).name : "")) + "</small></div></div>" + streakHtml() + '<p class="streak tcount">' + (n > 0 ? n + (n === 1 ? " chant" : " chants") + " today" : "No chants yet today") + '</p><button class="primary tchant" type="button" data-go="M:' + tm.id + '">Chant now</button></div>';
+    var m = LIB.mantras[tm.id], t = lt(tm.k), n = todayN(), C = 2 * Math.PI * 26, off = C * (1 - Math.min(1, n / 108));
+    var ring = '<div class="tring" role="img" aria-label="' + n + ' of 108 chants today"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="t" cx="32" cy="32" r="26"/><circle class="p" cx="32" cy="32" r="26" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/></svg><b>' + n + "</b></div>";
+    return '<div class="tcard glass tprac" style="--cl:' + t[1] + ";--cd:" + t[2] + '"><div class="tdate">Daily practice</div><div class="tpr">' + badge(tm.k) + '<div class="tpt"><b>' + esc(m.title) + "</b><small>" + esc(tm.day + " \u00B7 " + (devOf(tm.k) ? devOf(tm.k).name : "")) + "</small></div>" + ring + "</div>" + streakHtml() + '<p class="streak tcount">' + (n > 0 ? n + " of 108 chants today" : "No chants yet today. Goal is 108.") + '</p><button class="primary tchant" type="button" data-go="M:' + tm.id + '">Chant now</button></div>';
   }
   function quickHtml() {
     var ic = { l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9v6h3l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>', c: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg>', s: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>' };
@@ -3583,23 +3645,24 @@ var PPARSE = (function () {
   }
   function renderGen() {
     var tm = todayMantra();
-    var h = '<div class="gl">' + todayHtml() + practiceHtml(tm) + quickHtml();
+    var land = window.matchMedia && matchMedia("(orientation: landscape) and (min-width: 900px)").matches;
+    var h = '<div class="gl">' + (land ? todayHtml() + quickHtml() : practiceHtml(tm) + todayHtml() + quickHtml());
     var rows = "", sg = null, sdone = ""; try { sg = findSugg(); sdone = localStorage.getItem(SKEY) || ""; } catch (e) {}
     function frow(cls, lab, k, t, sub, go, sk) { return '<button class="frow ' + cls + '" type="button" data-go="' + go + '"' + (sk ? ' data-sk="' + esc(sk) + '"' : "") + ' style="--cl:' + lt(k)[1] + ";--cd:" + lt(k)[2] + '">' + badge(k) + '<span class="ft2"><em>' + esc(lab) + "</em><b>" + esc(t) + "</b><small>" + esc(sub) + '</small></span><i aria-hidden="true">&rsaquo;</i></button>'; }
     var cr = contRows(); if (LAST.at === "m") cr.reverse();
     function crow(c) { return frow("c1", "Continue", c.k, c.t, c.s.replace("Continue · ", ""), c.go); }
-    if (cr[0]) rows += crow(cr[0]);
+    if (cr[0]) rows += crow(cr[0]); else if (!homeSearch) rows += frow("c1 empty", "Continue", tm.k, "Nothing yet", "Chant once to see it here", "M:" + tm.id);
     var sgOn = sg && sdone !== sg.key;
     if (sgOn) { var sk0 = secs().filter(function (x) { return x.v === sg.go; })[0]; rows += '<div class="frow c2" style="--cl:' + lt(sk0 ? sk0.deity : "general")[1] + ";--cd:" + lt(sk0 ? sk0.deity : "general")[2] + '">' + badge(sk0 ? sk0.deity : "general") + '<span class="ft2"><em>Suggested today</em><b>' + esc(sg.sec) + "</b><small>" + esc(sg.txt.replace(/ Open the .*$/, "")) + '</small><span class="fact"><button class="primary" type="button" data-go="' + sg.go + '" data-sk="' + esc(sg.key) + '">Open ' + esc(sg.sec) + '</button><button class="ghost" type="button" data-sdis="' + esc(sg.key) + '">Not now</button></span></span></div>'; }
     var nx = secs().map(function (s) { return { s: s, f: nextOf(s.ids) }; }).filter(function (x) { return x.f; }).sort(function (a, b) { return a.f.date < b.f.date ? -1 : 1; })[0];
-    if (nx && daysTo(nx.f.date) <= 15 && !(sgOn && sg.go === nx.s.v)) rows += frow("c3", "Next festival", nx.s.deity, nx.s.name, whenTxt(nx.f), nx.s.v);
-    var fvn = LIB.groups.favorites.length; rows += frow("c5", "Saved", "favorites", "Favorites", fvn + (fvn === 1 ? " mantra" : " mantras"), "GD:favorites");
-    h += '</div><div class="gr">';
+    if (nx && daysTo(nx.f.date) <= 15 && !(sgOn && sg.go === nx.s.v)) { var dn = daysTo(nx.f.date), lt3 = lt(nx.s.deity); rows += '<button class="frow c3 fday" type="button" data-go="' + nx.s.v + '" style="--cl:' + lt3[1] + ";--cd:" + lt3[2] + '"><span class="bdg fbig"><b>' + (dn <= 0 ? "Today" : dn) + "</b>" + (dn <= 0 ? "" : "<small>" + (dn === 1 ? "day" : "days") + "</small>") + '</span><span class="ft2"><em>Next festival</em><b>' + esc(nx.s.name) + "</b><small>" + esc(whenTxt(nx.f)) + '</small></span><i aria-hidden="true">&rsaquo;</i></button>'; }
+    var fvn = LIB.groups.favorites.length; rows += frow(fvn ? "c5" : "c5 empty", "Saved", "favorites", "Favorites", fvn ? fvn + (fvn === 1 ? " mantra" : " mantras") : "Tap the heart on a mantra to save it", "GD:favorites");
+    h += '</div><div class="gr">' + (land ? practiceHtml(tm) : "");
     if (rows) { var fn = (rows.match(/class="frow c[1345]/g) || []).length, fc = fn === 4 ? 2 : Math.min(3, Math.max(fn, 1)); h += '<div class="sech">\u2728 For you</div><div class="frows" data-n="' + fc + '" style="--n:' + fc + '">' + rows + "</div>"; }
     h += thoughtHtml(tm) + "</div>";
     if (homeSearch) h = searchBarHtml();
     $("genBody").className = homeSearch ? "panel hs" : "panel";
-    $("genBody").innerHTML = h; if (homeSearch) hookHomeSearch();
+    $("genBody").innerHTML = h; if (homeSearch) hookHomeSearch(); rahuTick();
   }
   function deityIds(k) {
     if (k !== "guru") return LIB.groups[k];
@@ -3644,7 +3707,7 @@ var PPARSE = (function () {
     var o = mc(mId), m = LIB.mantras[mId];
     if (o.c >= o.t) o.c = 0;
     o.c++; streakBump();
-    try { if (navigator.vibrate) navigator.vibrate(o.c === o.t ? [40, 60, 40] : 12); } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate(o.c === o.t ? [60, 70, 60, 70, 120] : (o.c % 27 === 0 ? 40 : 18)); } catch (e) {}
     var w = $("mwrap"), r = document.createElement("i"); r.className = "ripple"; w.appendChild(r); setTimeout(function () { if (r.parentNode) r.parentNode.removeChild(r); }, 1400);
     var hit = MS.filter(function (x) { return x[0] === o.c; })[0];
     if (o.c === o.t) {
@@ -3751,7 +3814,7 @@ var PPARSE = (function () {
     $("pDay").hidden = v !== "D"; $("pFest").hidden = v !== "Fe"; $("pPa").hidden = v !== "PA"; $("pFlash").hidden = v !== "F"; $("pChant").hidden = v !== "C";
     $("content").scrollTop = 0;
     if (nav) { renderHead(); renderPrompt(); } else $("prompt").hidden = true;
-    if (v === "G") { themeKey("general"); setHdr("Sadhana", "Today"); renderGen(); }
+    if (v === "G") { themeKey("general"); setHdr("Sadhana", "Today"); renderGen(); var gb = $("genBody"); gb.classList.add("in"); setTimeout(function () { gb.classList.remove("in"); }, 900); }
     if (v !== "GD") $("deityBody").innerHTML = ""; if (v !== "X") $("xBody").innerHTML = "";
     if (v === "GD") { themeKey(dKey); setHdr("Mantras", devOf(dKey).name); renderDeity(); }
     if (v === "M") { var mm = LIB.mantras[mId]; themeKey(mm.deity); setHdr((devOf(mm.deity) || {}).name + " mantra", mm.title); renderMant(); }
@@ -3988,7 +4051,8 @@ var PPARSE = (function () {
     if (cur === "M") renderMant(); else if (cur === "GD") renderDeity(); else renderX();
   });
   $("morb").addEventListener("click", mTap);
-  $("mundo").addEventListener("click", function () { var o = mc(mId); if (o.c > 0) { o.c--; mcSave(); renderMC(); } });
+  $("mundo").addEventListener("click", function () { var o = mc(mId); if (o.c > 0) { o.c--; mcSave(); renderMC(); try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {} } });
+  try { matchMedia("(orientation: landscape) and (min-width: 900px)").addEventListener("change", function () { if (cur === "G") renderGen(); }); } catch (e) {}
   $("mreset").addEventListener("click", function () { var o = mc(mId); o.c = 0; mcSave(); renderMC(); });
   MS.forEach(function (m) {
     var b = document.createElement("button"); b.type = "button"; b.className = "g"; b.textContent = m[0]; b.setAttribute("data-t", m[0]);

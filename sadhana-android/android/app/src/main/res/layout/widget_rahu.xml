@@ -5,7 +5,7 @@
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="RAHU KALAM TODAY" android:textColor="#F08A86" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.1" />
     <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
     <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="1:44 PM to 3:09 PM" android:textColor="#E9EEFB" android:textSize="26sp" android:textStyle="bold" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="16sp" android:autoSizeMaxTextSize="28sp" />
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Avoid starting new work" android:textColor="#9FA9C4" android:textSize="13sp" android:layout_marginTop="2dp" />
+    <TextView android:id="@+id/w_note" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Avoid starting new work" android:textColor="#9FA9C4" android:textSize="13sp" android:layout_marginTop="2dp" />
     <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
         <TextView android:id="@+id/w_v1" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Shukla Purnima  ·  Ardra" android:textColor="#9FA9C4" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
